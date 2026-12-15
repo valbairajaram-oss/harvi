@@ -22,6 +22,7 @@ export function updateUser(
   id: string,
   payload: {
     name?: string;
+    login_id?: string;
     role?: UserRole;
     is_active?: boolean;
     permissions?: UserPermissions;
@@ -31,5 +32,11 @@ export function updateUser(
   return apiFetch<{ ok: boolean }>(`/users/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
+  });
+}
+
+export function deleteUser(id: string) {
+  return apiFetch<{ ok: boolean }>(`/users/${id}`, {
+    method: 'DELETE',
   });
 }

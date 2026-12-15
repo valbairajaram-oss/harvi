@@ -5,11 +5,14 @@ import {
   Globe,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings,
   Users,
+  X,
 } from 'lucide-react';
 import { fetchSettings } from './api/settings';
 import { AlarmPopup } from './components/AlarmPopup';
+import { GlobalLoader } from './components/GlobalLoader';
 import { useAlarmScheduler } from './hooks/useAlarmScheduler';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { I18nProvider, useI18n } from './i18n';
@@ -28,6 +31,7 @@ function AppShell() {
   const { user, loading, logout } = useAuth();
   const { lang, setLang, t } = useI18n();
   const [tab, setTab] = useState<Tab>('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [highlightVisitId, setHighlightVisitId] = useState<string | null>(null);
@@ -46,7 +50,7 @@ function AppShell() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#FAF7F0] text-[#0B2341] text-sm">
-        Loading HARVI VMS...
+        {t('loadingText')}
       </div>
     );
   }
@@ -55,27 +59,57 @@ function AppShell() {
     return <LoginPage />;
   }
 
+  const isSuperAdmin = user.role === 'super_admin';
+  const roleLabel =
+    user.role === 'super_admin'
+      ? t('roleSuperAdmin')
+      : user.role === 'admin'
+        ? t('roleAdmin')
+        : t('roleUser');
+
   const openCustomerNote = (customerId: string, visitId?: string) => {
     setSelectedCustomerId(customerId);
     setHighlightVisitId(visitId || null);
     setTab('case-paper');
+    setMobileMenuOpen(false);
   };
 
   const activeAlarm = dueAlarms[0] || null;
 
-  const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard; adminOnly?: boolean }[] = [
+  const navItems: {
+    id: Tab;
+    label: string;
+    icon: typeof LayoutDashboard;
+    superAdminOnly?: boolean;
+  }[] = [
     { id: 'dashboard', label: t('navDashboard'), icon: LayoutDashboard },
     { id: 'customers', label: t('navCustomers'), icon: FileText },
-    { id: 'import', label: t('navImport'), icon: FileSpreadsheet },
+    { id: 'import', label: t('navImport'), icon: FileSpreadsheet, superAdminOnly: true },
     { id: 'settings', label: t('navSettings'), icon: Settings },
-    { id: 'users', label: t('navUsers'), icon: Users, adminOnly: true },
+    { id: 'users', label: t('navUsers'), icon: Users, superAdminOnly: true },
   ];
+
+  const visibleNavItems = navItems.filter((item) => !item.superAdminOnly || isSuperAdmin);
+
+  const selectTab = (id: Tab) => {
+    if (id === 'customers') setCustomerQuery('');
+    setTab(id);
+    setMobileMenuOpen(false);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F0]">
-      <header className="bg-[#0B2341] text-white px-4 py-3 shadow-md">
+      <header className="bg-[#0B2341] text-white px-4 py-3 shadow-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              className="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
             <img
               src="/logo.jpg"
               alt="HARVI"
@@ -89,7 +123,7 @@ function AppShell() {
 
           <div className="flex items-center gap-2">
             <span className="hidden sm:inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-[#E5C76B]">
-              {user.role === 'admin' ? t('roleAdmin') : t('roleUser')}
+              {roleLabel}
             </span>
             <button
               type="button"
@@ -111,42 +145,111 @@ function AppShell() {
         </div>
       </header>
 
-      <nav className="bg-white border-b border-[#E5DEC9] px-4">
+      {/* Desktop horizontal tabs */}
+      <nav className="hidden md:block bg-white border-b border-[#E5DEC9] px-4">
         <div className="max-w-6xl mx-auto flex gap-1 overflow-x-auto">
-          {navItems
-            .filter((item) => !item.adminOnly || user.role === 'admin')
-            .map((item) => {
-              const Icon = item.icon;
-              const active =
-                tab === item.id || (tab === 'case-paper' && item.id === 'customers');
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    if (item.id === 'customers') setCustomerQuery('');
-                    setTab(item.id);
-                  }}
-                  className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer transition ${
-                    active
-                      ? 'border-[#B8923A] text-[#0B2341]'
-                      : 'border-transparent text-slate-500 hover:text-[#0B2341]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  {item.label}
-                </button>
-              );
-            })}
+          {visibleNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id || (tab === 'case-paper' && item.id === 'customers');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => selectTab(item.id)}
+                className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer transition ${
+                  active
+                    ? 'border-[#B8923A] text-[#0B2341]'
+                    : 'border-transparent text-slate-500 hover:text-[#0B2341]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       </nav>
+
+      {/* Mobile Side Menu Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside className="relative w-72 max-w-[82vw] bg-white h-full shadow-2xl flex flex-col z-10">
+            <div className="bg-[#0B2341] text-white p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/logo.jpg"
+                  alt="HARVI"
+                  className="w-10 h-10 rounded-xl object-cover border border-[#D4AF37]"
+                />
+                <div className="min-w-0">
+                  <div className="font-bold text-sm truncate">{user.name}</div>
+                  <div className="text-[11px] text-[#E5C76B]">{roleLabel}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1.5 rounded-lg bg-white/10 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 py-3 px-2.5 space-y-1 overflow-y-auto">
+              {visibleNavItems.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  tab === item.id || (tab === 'case-paper' && item.id === 'customers');
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left cursor-pointer transition ${
+                      active
+                        ? 'bg-[#0B2341] text-white'
+                        : 'text-[#0B2341] hover:bg-[#FAF7F0]'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 ${active ? 'text-[#E5C76B]' : 'text-[#B8923A]'}`} />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="p-3 border-t border-slate-200 space-y-2">
+              <button
+                type="button"
+                onClick={() => setLang(lang === 'gu' ? 'en' : 'gu')}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#FAF7F0] border border-[#D4AF37]/40 text-xs font-medium text-[#0B2341] cursor-pointer"
+              >
+                <Globe className="w-4 h-4 text-[#B8923A]" />
+                {lang === 'gu' ? 'Switch to English' : 'ગુજરાતીમાં જુઓ'}
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-medium cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                {t('logout')}
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
         {tab === 'dashboard' && (
           <DashboardPage
             settings={settings}
             dashboard={dashboard}
-            onRefreshDashboard={refreshDashboard}
+            onRefreshDashboard={() => refreshDashboard(false)}
             onOpenCustomerNote={openCustomerNote}
             onSearchCustomers={(q) => {
               setCustomerQuery(q);
@@ -170,23 +273,23 @@ function AppShell() {
               setHighlightVisitId(null);
               setTab('customers');
             }}
-            onAlarmUpdated={refreshDashboard}
+            onAlarmUpdated={() => refreshDashboard(false)}
           />
         )}
 
-        {tab === 'import' && <ImportExportPage />}
+        {tab === 'import' && isSuperAdmin && <ImportExportPage />}
 
         {tab === 'settings' && (
           <SettingsPage
             settings={settings}
             onUpdated={(next) => {
               setSettings(next);
-              refreshDashboard();
+              refreshDashboard(false);
             }}
           />
         )}
 
-        {tab === 'users' && user.role === 'admin' && <AdminUsersPage />}
+        {tab === 'users' && isSuperAdmin && <AdminUsersPage />}
       </main>
 
       {activeAlarm && (
@@ -208,6 +311,7 @@ export default function App() {
   return (
     <I18nProvider>
       <AuthProvider>
+        <GlobalLoader />
         <AppShell />
       </AuthProvider>
     </I18nProvider>

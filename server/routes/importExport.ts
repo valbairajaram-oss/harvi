@@ -3,8 +3,12 @@ import crypto from 'node:crypto';
 import multer from 'multer';
 import * as XLSX from 'xlsx';
 import { pool } from '../db.js';
-import { authenticate, AuthRequest } from '../middleware/auth.js';
-import { canViewAllCustomers, normalizeMobile } from '../utils/customerAccess.js';
+import { authenticate, AuthRequest, requireSuperAdmin } from '../middleware/auth.js';
+import {
+  canViewAllCustomers,
+  normalizeAadhaar,
+  normalizeMobile,
+} from '../utils/customerAccess.js';
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
@@ -29,6 +33,7 @@ function parseExcelDate(raw: unknown): string | null {
 router.post(
   '/import/bulk',
   authenticate,
+  requireSuperAdmin,
   upload.single('file'),
   async (req: AuthRequest, res) => {
     let rows: Record<string, unknown>[] = [];
@@ -77,6 +82,9 @@ router.post(
       const anniversaryDate = parseExcelDate(pick('anniversary_date', 'anniversary'));
       const panRaw = pick('pan', 'pan_number');
       const panNumber = panRaw ? String(panRaw).trim().toUpperCase() : null;
+      const aadhaarRaw = pick('aadhaar', 'aadhaar_number', 'aadhar');
+      const aadhaarNum = aadhaarRaw ? normalizeAadhaar(String(aadhaarRaw)) : '';
+      const aadhaarNumber = aadhaarNum.length === 12 ? aadhaarNum : null;
       const businessRaw = String(pick('business_type', 'business', 'category') || 'LIC');
       const businessType = ['LIC', 'Mutual Fund', 'Vehicle Insurance'].includes(businessRaw)
         ? businessRaw
@@ -96,13 +104,15 @@ router.post(
            SET village = COALESCE(village, ?),
                birth_date = COALESCE(birth_date, ?),
                anniversary_date = COALESCE(anniversary_date, ?),
-               pan_number = COALESCE(pan_number, ?)
+               pan_number = COALESCE(pan_number, ?),
+               aadhaar_number = COALESCE(aadhaar_number, ?)
            WHERE id = ?`,
           [
             village ? String(village).trim() : null,
             birthDate,
             anniversaryDate,
             panNumber,
+            aadhaarNumber,
             customerId,
           ]
         );
@@ -111,8 +121,8 @@ router.post(
         createdCustomers++;
         await pool.query(
           `INSERT INTO customers
-            (id, owner_user_id, name, mobile, village, birth_date, anniversary_date, pan_number, business_tags)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (id, owner_user_id, name, mobile, village, birth_date, anniversary_date, pan_number, aadhaar_number, business_tags)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             customerId,
             req.user!.id,
@@ -122,6 +132,7 @@ router.post(
             birthDate,
             anniversaryDate,
             panNumber,
+            aadhaarNumber,
             JSON.stringify([businessType]),
           ]
         );
@@ -177,12 +188,8 @@ router.post(
   }
 );
 
-router.get('/export/backup', authenticate, async (req: AuthRequest, res) => {
+router.get('/export/backup', authenticate, requireSuperAdmin, async (req: AuthRequest, res) => {
   const user = req.user!;
-  if (user.role !== 'admin' && !user.permissions?.can_export) {
-    res.status(403).json({ error: 'Export permission required' });
-    return;
-  }
 
   const ownerFilter = canViewAllCustomers(user) ? '' : 'WHERE owner_user_id = ?';
   const ownerParam = canViewAllCustomers(user) ? [] : [user.id];

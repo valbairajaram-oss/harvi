@@ -9,8 +9,16 @@ export function normalizeMobile(raw: string): string {
   return digits.slice(-10);
 }
 
+export function normalizeAadhaar(raw: string): string {
+  return String(raw || '').replace(/\D/g, '').slice(0, 12);
+}
+
 export function canViewAllCustomers(user: AuthUser): boolean {
-  return user.role === 'admin' || Boolean(user.permissions?.can_view_all_customers);
+  return (
+    user.role === 'super_admin' ||
+    user.role === 'admin' ||
+    Boolean(user.permissions?.can_view_all_customers)
+  );
 }
 
 export async function getAuthorizedCustomer(customerId: string, user: AuthUser) {

@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { apiFetch, beginApiRequest, endApiRequest, getAuthToken } from './client';
 import type { Customer, CustomerDocument, Portfolio, Visit } from '../types/domain';
 
 export function listCustomers(params: {
@@ -20,6 +20,12 @@ export function listVillages() {
   return apiFetch<{ villages: string[] }>('/customers/villages');
 }
 
+export function listFilterUsers() {
+  return apiFetch<{ users: { id: string; name: string; login_id: string; role: string }[] }>(
+    '/customers/filter-users'
+  );
+}
+
 export function getCustomerDetail(id: string) {
   return apiFetch<{
     customer: Customer;
@@ -30,23 +36,28 @@ export function getCustomerDetail(id: string) {
 }
 
 export async function createCustomer(payload: Partial<Customer>) {
-  const token = localStorage.getItem('harvi_vms_token');
-  const res = await fetch('/api/customers', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 409 && data.existingCustomer) {
-    return { duplicate: true as const, customer: data.existingCustomer as Customer };
+  const token = getAuthToken();
+  beginApiRequest();
+  try {
+    const res = await fetch('/api/customers', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 409 && data.existingCustomer) {
+      return { duplicate: true as const, customer: data.existingCustomer as Customer };
+    }
+    if (!res.ok) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return { duplicate: false as const, customer: data.customer as Customer };
+  } finally {
+    endApiRequest();
   }
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
-  }
-  return { duplicate: false as const, customer: data.customer as Customer };
 }
 
 export function updateCustomer(id: string, payload: Partial<Customer>) {

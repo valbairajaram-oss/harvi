@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Phone, Plus, Search, User } from 'lucide-react';
-import { listCustomers, listVillages } from '../api/customers';
-import { listUsers } from '../api/users';
+import { listCustomers, listFilterUsers, listVillages } from '../api/customers';
 import { CustomerFormModal } from '../components/CustomerFormModal';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
-import type { AuthUser, Customer } from '../types/domain';
+import type { Customer } from '../types/domain';
 
 export function CustomersPage({
   initialQuery = '',
@@ -21,7 +20,7 @@ export function CustomersPage({
   const [business, setBusiness] = useState('');
   const [ownerId, setOwnerId] = useState('');
   const [villages, setVillages] = useState<string[]>([]);
-  const [users, setUsers] = useState<AuthUser[]>([]);
+  const [users, setUsers] = useState<{ id: string; name: string; login_id: string }[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
@@ -40,8 +39,8 @@ export function CustomersPage({
     listVillages()
       .then((res) => setVillages(res.villages))
       .catch(() => {});
-    if (user?.role === 'admin') {
-      listUsers()
+    if (user?.role === 'super_admin' || user?.role === 'admin') {
+      listFilterUsers()
         .then((res) => setUsers(res.users))
         .catch(() => {});
     }
@@ -101,7 +100,7 @@ export function CustomersPage({
             <option value="Vehicle Insurance">Vehicle Insurance</option>
           </select>
 
-          {user?.role === 'admin' && (
+          {(user?.role === 'super_admin' || user?.role === 'admin') && (
             <select
               value={ownerId}
               onChange={(e) => setOwnerId(e.target.value)}
@@ -141,6 +140,7 @@ export function CustomersPage({
                   {c.mobile}
                   {c.village ? ` • ${c.village}` : ''}
                   {c.pan_number ? ` • PAN: ${c.pan_number}` : ''}
+                  {c.aadhaar_number ? ` • Aadhaar: ${c.aadhaar_number}` : ''}
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {c.business_tags.map((tag) => (

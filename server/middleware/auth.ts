@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { pool } from '../db.js';
 
+export type UserRole = 'super_admin' | 'admin' | 'user';
+
 export interface UserPermissions {
   can_view_all_customers?: boolean;
   can_export?: boolean;
@@ -13,7 +15,7 @@ export interface AuthUser {
   id: string;
   name: string;
   login_id: string;
-  role: 'admin' | 'user';
+  role: UserRole;
   permissions: UserPermissions;
 }
 
@@ -25,6 +27,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
 
 export function signToken(user: Pick<AuthUser, 'id' | 'role'>): string {
   return jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+}
+
+export function isAdminOrSuper(user?: AuthUser | null): boolean {
+  return user?.role === 'super_admin' || user?.role === 'admin';
 }
 
 export async function authenticate(req: AuthRequest, res: Response, next: NextFunction) {
@@ -61,9 +67,17 @@ export async function authenticate(req: AuthRequest, res: Response, next: NextFu
   }
 }
 
+export function requireSuperAdmin(req: AuthRequest, res: Response, next: NextFunction) {
+  if (req.user?.role !== 'super_admin') {
+    res.status(403).json({ error: 'Super Admin access required' });
+    return;
+  }
+  next();
+}
+
 export function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
-  if (req.user?.role !== 'admin') {
-    res.status(403).json({ error: 'Main Admin access required' });
+  if (!isAdminOrSuper(req.user)) {
+    res.status(403).json({ error: 'Admin access required' });
     return;
   }
   next();

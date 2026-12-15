@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { pool } from '../db.js';
-import { authenticate, AuthRequest } from '../middleware/auth.js';
+import { authenticate, AuthRequest, isAdminOrSuper } from '../middleware/auth.js';
 import { canViewAllCustomers, getAuthorizedCustomer } from '../utils/customerAccess.js';
 import {
   addCycle,
@@ -356,7 +356,7 @@ router.post('/:id/mark-paid', async (req: AuthRequest, res) => {
 });
 
 router.delete('/:id', async (req: AuthRequest, res) => {
-  if (req.user!.role !== 'admin' && !req.user!.permissions?.can_delete) {
+  if (!isAdminOrSuper(req.user) && !req.user!.permissions?.can_delete) {
     res.status(403).json({ error: 'Delete permission required' });
     return;
   }

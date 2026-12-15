@@ -25,6 +25,7 @@ export function CustomerFormModal({
   const [birthDate, setBirthDate] = useState(toDateInput(initial?.birth_date));
   const [anniversaryDate, setAnniversaryDate] = useState(toDateInput(initial?.anniversary_date));
   const [panNumber, setPanNumber] = useState(initial?.pan_number || '');
+  const [aadhaarNumber, setAadhaarNumber] = useState(initial?.aadhaar_number || '');
   const [tags, setTags] = useState<string[]>(initial?.business_tags || ['LIC']);
   const [notes, setNotes] = useState(initial?.notes || '');
   const [error, setError] = useState('');
@@ -48,6 +49,7 @@ export function CustomerFormModal({
       birth_date: birthDate || null,
       anniversary_date: anniversaryDate || null,
       pan_number: panNumber ? panNumber.toUpperCase() : null,
+      aadhaar_number: aadhaarNumber ? aadhaarNumber.replace(/\D/g, '') : null,
       business_tags: tags.length > 0 ? tags : ['LIC'],
       notes: notes || null,
     };
@@ -134,7 +136,7 @@ export function CustomerFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#0B2341] mb-1">{t('village')}</label>
               <input
@@ -152,6 +154,20 @@ export function CustomerFormModal({
                 onChange={(e) => setPanNumber(e.target.value.toUpperCase())}
                 placeholder="ABCDE1234F"
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                {t('aadhaarNumber')}
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={14}
+                value={aadhaarNumber}
+                onChange={(e) => setAadhaarNumber(e.target.value.replace(/[^\d\s]/g, ''))}
+                placeholder="123456789012"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
           </div>

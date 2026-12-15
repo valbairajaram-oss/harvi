@@ -9,7 +9,10 @@ import type { BulkImportResult } from '../types/domain';
 export function ImportExportPage() {
   const { user } = useAuth();
   const { t } = useI18n();
-  const canExport = user?.role === 'admin' || Boolean(user?.permissions?.can_export);
+  const canExport =
+    user?.role === 'super_admin' ||
+    user?.role === 'admin' ||
+    Boolean(user?.permissions?.can_export);
 
   const [file, setFile] = useState<File | null>(null);
   const [previewRows, setPreviewRows] = useState<Record<string, unknown>[]>([]);

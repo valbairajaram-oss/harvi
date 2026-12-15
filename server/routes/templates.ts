@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 import { pool } from '../db.js';
-import { authenticate, AuthRequest } from '../middleware/auth.js';
+import { authenticate, AuthRequest, isAdminOrSuper } from '../middleware/auth.js';
 import { normalizeMobile } from '../utils/customerAccess.js';
 
 const router = Router();
@@ -15,7 +15,7 @@ router.get('/', async (_req, res) => {
 });
 
 router.post('/', async (req: AuthRequest, res) => {
-  const canEdit = req.user?.role === 'admin' || Boolean(req.user?.permissions?.can_edit_settings);
+  const canEdit = isAdminOrSuper(req.user) || Boolean(req.user?.permissions?.can_edit_settings);
   if (!canEdit) {
     res.status(403).json({ error: 'Permission required to create templates' });
     return;
@@ -45,7 +45,7 @@ router.post('/', async (req: AuthRequest, res) => {
 });
 
 router.put('/:id', async (req: AuthRequest, res) => {
-  const canEdit = req.user?.role === 'admin' || Boolean(req.user?.permissions?.can_edit_settings);
+  const canEdit = isAdminOrSuper(req.user) || Boolean(req.user?.permissions?.can_edit_settings);
   if (!canEdit) {
     res.status(403).json({ error: 'Permission required to edit templates' });
     return;

@@ -16,7 +16,10 @@ export function SettingsPage({
 }) {
   const { user } = useAuth();
   const { lang, setLang, t } = useI18n();
-  const canEdit = user?.role === 'admin' || Boolean(user?.permissions?.can_edit_settings);
+  const canEdit =
+    user?.role === 'super_admin' ||
+    user?.role === 'admin' ||
+    Boolean(user?.permissions?.can_edit_settings);
 
   const [form, setForm] = useState<AppSettings>({
     id: 'default',

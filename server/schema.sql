@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(120) NOT NULL,
   login_id VARCHAR(120) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
+  role ENUM('super_admin', 'admin', 'user') NOT NULL DEFAULT 'user',
   permissions JSON NOT NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS customers (
   birth_date DATE NULL,
   anniversary_date DATE NULL,
   pan_number VARCHAR(20) NULL,
+  aadhaar_number VARCHAR(16) NULL,
   business_tags JSON NOT NULL,
   notes TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS customers (
   INDEX idx_customers_name (name),
   INDEX idx_customers_village (village),
   INDEX idx_customers_pan (pan_number),
+  INDEX idx_customers_aadhaar (aadhaar_number),
   INDEX idx_customers_owner (owner_user_id),
   CONSTRAINT fk_customers_owner FOREIGN KEY (owner_user_id) REFERENCES users(id)
 );

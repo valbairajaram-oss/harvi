@@ -7,10 +7,10 @@ export function useAlarmScheduler(enabled: boolean, alarmTone = 'chime') {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [dueAlarms, setDueAlarms] = useState<Visit[]>([]);
 
-  const refreshDashboard = useCallback(async () => {
+  const refreshDashboard = useCallback(async (silent = false) => {
     if (!enabled) return;
     try {
-      const data = await fetchDashboard();
+      const data = await fetchDashboard(silent);
       setDashboard(data);
       setDueAlarms(data.dueAlarms || []);
     } catch {
@@ -23,9 +23,9 @@ export function useAlarmScheduler(enabled: boolean, alarmTone = 'chime') {
       stopAlarmLoop();
       return;
     }
-    refreshDashboard();
-    const timer = window.setInterval(refreshDashboard, 20000);
-    const onFocus = () => refreshDashboard();
+    refreshDashboard(false);
+    const timer = window.setInterval(() => refreshDashboard(true), 20000);
+    const onFocus = () => refreshDashboard(true);
     window.addEventListener('focus', onFocus);
     return () => {
       window.clearInterval(timer);

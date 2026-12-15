@@ -36,7 +36,10 @@ export function CasePaperPage({
 }) {
   const { user } = useAuth();
   const { t } = useI18n();
-  const canDelete = user?.role === 'admin' || Boolean(user?.permissions?.can_delete);
+  const canDelete =
+    user?.role === 'super_admin' ||
+    user?.role === 'admin' ||
+    Boolean(user?.permissions?.can_delete);
 
   const [tab, setTab] = useState<CaseTab>('notes');
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -108,6 +111,7 @@ export function CasePaperPage({
               {customer.mobile}
               {customer.village ? ` • ${customer.village}` : ''}
               {customer.pan_number ? ` • PAN: ${customer.pan_number}` : ''}
+              {customer.aadhaar_number ? ` • Aadhaar: ${customer.aadhaar_number}` : ''}
             </div>
             <div className="flex flex-wrap gap-2 mt-2 text-xs text-slate-600">
               {customer.birth_date && (

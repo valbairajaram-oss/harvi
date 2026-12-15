@@ -5,8 +5,8 @@ import path from 'node:path';
 import multer from 'multer';
 import jwt from 'jsonwebtoken';
 import { pool } from '../db.js';
-import { authenticate, AuthRequest, AuthUser } from '../middleware/auth.js';
-import { getAuthorizedCustomer } from '../utils/customerAccess.js';
+import { authenticate, AuthRequest, AuthUser, isAdminOrSuper } from '../middleware/auth.js';
+import { getAuthorizedCustomer, normalizeAadhaar } from '../utils/customerAccess.js';
 
 const router = Router();
 const UPLOAD_ROOT = process.env.VERCEL
@@ -117,9 +117,17 @@ router.post(
       inserted.push({ id, document_type: docType, document_title: title, file_name: file.originalname });
     }
 
-    // Sync PAN number to customer profile if uploaded as PAN Card and profile PAN is blank
+    // Sync PAN or Aadhaar number to customer profile if blank
     if (docType === 'PAN Card' && docNumber && !access.customer.pan_number) {
       await pool.query(`UPDATE customers SET pan_number = ? WHERE id = ?`, [docNumber, customerId]);
+    } else if (docType === 'Aadhaar Card' && docNumber && !access.customer.aadhaar_number) {
+      const cleanAadhaar = normalizeAadhaar(docNumber);
+      if (cleanAadhaar.length === 12) {
+        await pool.query(`UPDATE customers SET aadhaar_number = ? WHERE id = ?`, [
+          cleanAadhaar,
+          customerId,
+        ]);
+      }
     }
 
     res.status(201).json({ documents: inserted });
@@ -162,7 +170,7 @@ router.get('/file/:docId', async (req: AuthRequest, res) => {
 });
 
 router.delete('/:docId', authenticate, async (req: AuthRequest, res) => {
-  if (req.user!.role !== 'admin' && !req.user!.permissions?.can_delete) {
+  if (!isAdminOrSuper(req.user) && !req.user!.permissions?.can_delete) {
     res.status(403).json({ error: 'Delete permission required' });
     return;
   }

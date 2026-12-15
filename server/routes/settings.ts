@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
-import { authenticate, AuthRequest } from '../middleware/auth.js';
+import { authenticate, AuthRequest, isAdminOrSuper } from '../middleware/auth.js';
 
 const router = Router();
 router.use(authenticate);
@@ -25,7 +25,7 @@ router.get('/', async (_req, res) => {
 });
 
 router.put('/', async (req: AuthRequest, res) => {
-  const canEdit = req.user?.role === 'admin' || Boolean(req.user?.permissions?.can_edit_settings);
+  const canEdit = isAdminOrSuper(req.user) || Boolean(req.user?.permissions?.can_edit_settings);
   if (!canEdit) {
     res.status(403).json({ error: 'Only Main Admin or permitted users can edit settings' });
     return;

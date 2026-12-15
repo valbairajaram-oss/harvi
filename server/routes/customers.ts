@@ -3,10 +3,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pool } from '../db.js';
-import { authenticate, AuthRequest } from '../middleware/auth.js';
+import { authenticate, AuthRequest, isAdminOrSuper, requireAdmin } from '../middleware/auth.js';
 import {
   canViewAllCustomers,
   getAuthorizedCustomer,
+  normalizeAadhaar,
   normalizeMobile,
   parseJsonField,
 } from '../utils/customerAccess.js';
@@ -21,6 +22,18 @@ function formatCustomer(row: any) {
     business_tags: parseJsonField<string[]>(row.business_tags, []),
   };
 }
+
+router.get('/filter-users', requireAdmin, async (_req: AuthRequest, res) => {
+  const [rows] = await pool.query<any[]>(
+    `SELECT id, name, login_id, role
+     FROM users
+     WHERE is_active = TRUE
+       AND role <> 'super_admin'
+       AND login_id <> '9427771464'
+     ORDER BY name ASC`
+  );
+  res.json({ users: rows });
+});
 
 router.get('/villages', async (req: AuthRequest, res) => {
   const user = req.user!;
@@ -51,15 +64,19 @@ router.get('/', async (req: AuthRequest, res) => {
   if (!canViewAllCustomers(user)) {
     conditions.push(`c.owner_user_id = ?`);
     params.push(user.id);
-  } else if (user.role === 'admin' && ownerId) {
+  } else if (isAdminOrSuper(user) && ownerId) {
     conditions.push(`c.owner_user_id = ?`);
     params.push(ownerId);
   }
 
   if (q) {
     const like = `%${q}%`;
-    conditions.push(`(c.name LIKE ? OR c.mobile LIKE ? OR c.pan_number LIKE ? OR c.village LIKE ?)`);
-    params.push(like, like, like.toUpperCase(), like);
+    const digitsOnly = q.replace(/\D/g, '');
+    const aadhaarLike = digitsOnly ? `%${digitsOnly}%` : like;
+    conditions.push(
+      `(c.name LIKE ? OR c.mobile LIKE ? OR c.pan_number LIKE ? OR c.aadhaar_number LIKE ? OR c.village LIKE ?)`
+    );
+    params.push(like, like, like.toUpperCase(), aadhaarLike, like);
   }
 
   if (village) {
@@ -156,6 +173,7 @@ router.post('/', async (req: AuthRequest, res) => {
     birth_date,
     anniversary_date,
     pan_number,
+    aadhaar_number,
     business_tags,
     notes,
   } = req.body;
@@ -163,6 +181,12 @@ router.post('/', async (req: AuthRequest, res) => {
   const cleanMobile = normalizeMobile(mobile);
   if (!name?.trim() || cleanMobile.length !== 10) {
     res.status(400).json({ error: 'Customer name and valid 10-digit mobile number are required' });
+    return;
+  }
+
+  const cleanAadhaar = aadhaar_number ? normalizeAadhaar(aadhaar_number) : '';
+  if (cleanAadhaar && cleanAadhaar.length !== 12) {
+    res.status(400).json({ error: 'Aadhaar number must be 12 digits' });
     return;
   }
 
@@ -184,8 +208,8 @@ router.post('/', async (req: AuthRequest, res) => {
 
   await pool.query(
     `INSERT INTO customers
-      (id, owner_user_id, name, mobile, alternate_mobile, village, birth_date, anniversary_date, pan_number, business_tags, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (id, owner_user_id, name, mobile, alternate_mobile, village, birth_date, anniversary_date, pan_number, aadhaar_number, business_tags, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       req.user!.id,
@@ -196,6 +220,7 @@ router.post('/', async (req: AuthRequest, res) => {
       birth_date || null,
       anniversary_date || null,
       cleanPan,
+      cleanAadhaar || null,
       JSON.stringify(tags),
       notes?.trim() || null,
     ]
@@ -221,9 +246,20 @@ router.patch('/:id', async (req: AuthRequest, res) => {
     birth_date,
     anniversary_date,
     pan_number,
+    aadhaar_number,
     business_tags,
     notes,
   } = req.body;
+
+  let nextAadhaar = current.aadhaar_number;
+  if (aadhaar_number !== undefined) {
+    const cleanAadhaar = aadhaar_number ? normalizeAadhaar(aadhaar_number) : '';
+    if (cleanAadhaar && cleanAadhaar.length !== 12) {
+      res.status(400).json({ error: 'Aadhaar number must be 12 digits' });
+      return;
+    }
+    nextAadhaar = cleanAadhaar || null;
+  }
 
   let nextMobile = current.mobile;
   if (mobile !== undefined) {
@@ -248,7 +284,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
   await pool.query(
     `UPDATE customers
      SET name = ?, mobile = ?, alternate_mobile = ?, village = ?, birth_date = ?, anniversary_date = ?,
-         pan_number = ?, business_tags = ?, notes = ?
+         pan_number = ?, aadhaar_number = ?, business_tags = ?, notes = ?
      WHERE id = ?`,
     [
       name !== undefined ? String(name).trim() : current.name,
@@ -266,6 +302,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
           ? String(pan_number).trim().toUpperCase()
           : null
         : current.pan_number,
+      nextAadhaar,
       business_tags !== undefined
         ? JSON.stringify(Array.isArray(business_tags) ? business_tags : [])
         : JSON.stringify(parseJsonField(current.business_tags, [])),
@@ -279,7 +316,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
 });
 
 router.delete('/:id', async (req: AuthRequest, res) => {
-  if (req.user!.role !== 'admin' && !req.user!.permissions?.can_delete) {
+  if (!isAdminOrSuper(req.user) && !req.user!.permissions?.can_delete) {
     res.status(403).json({ error: 'Delete permission required' });
     return;
   }

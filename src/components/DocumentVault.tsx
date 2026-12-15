@@ -31,7 +31,10 @@ export function DocumentVault({
 }) {
   const { user } = useAuth();
   const { t } = useI18n();
-  const canDelete = user?.role === 'admin' || Boolean(user?.permissions?.can_delete);
+  const canDelete =
+    user?.role === 'super_admin' ||
+    user?.role === 'admin' ||
+    Boolean(user?.permissions?.can_delete);
 
   const [files, setFiles] = useState<File[]>([]);
   const [docType, setDocType] = useState<DocumentType>('PAN Card');

@@ -1,8 +1,8 @@
 import { apiFetch } from './client';
 import type { DashboardData, InteractionType, ReminderType, Visit, VisitBusinessType } from '../types/domain';
 
-export function fetchDashboard() {
-  return apiFetch<DashboardData>('/visits/dashboard');
+export function fetchDashboard(silent = false) {
+  return apiFetch<DashboardData>('/visits/dashboard', { silent });
 }
 
 export function createVisit(payload: {

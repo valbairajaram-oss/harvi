@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'user';
+export type UserRole = 'super_admin' | 'admin' | 'user';
 export type BusinessType = 'LIC' | 'Mutual Fund' | 'Vehicle Insurance';
 export type VisitBusinessType = BusinessType | 'General';
 export type InteractionType = 'In-Person Visit' | 'Phone Call' | 'WhatsApp' | 'Note';
@@ -60,6 +60,7 @@ export interface Customer {
   birth_date?: string | null;
   anniversary_date?: string | null;
   pan_number?: string | null;
+  aadhaar_number?: string | null;
   business_tags: string[];
   notes?: string | null;
   last_visited_at?: string | null;

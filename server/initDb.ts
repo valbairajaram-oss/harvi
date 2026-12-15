@@ -42,6 +42,44 @@ async function ensurePortfolioUpgrades() {
   );
 }
 
+async function ensureUserAndCustomerUpgrades() {
+  await pool.query(
+    `ALTER TABLE users
+     MODIFY COLUMN role ENUM('super_admin', 'admin', 'user') NOT NULL DEFAULT 'user'`
+  );
+
+  // Promote 9427771464 to super_admin with full rights
+  await pool.query(
+    `UPDATE users
+     SET role = 'super_admin',
+         is_active = TRUE,
+         permissions = ?
+     WHERE login_id = '9427771464'`,
+    [
+      JSON.stringify({
+        can_view_all_customers: true,
+        can_export: true,
+        can_delete: true,
+        can_edit_settings: true,
+      }),
+    ]
+  );
+
+  const [custCols] = await pool.query<any[]>(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'customers'`,
+    [TIDB_DATABASE]
+  );
+  const existingCustCols = new Set(custCols.map((c) => c.COLUMN_NAME));
+  if (!existingCustCols.has('aadhaar_number')) {
+    await pool.query(
+      `ALTER TABLE customers ADD COLUMN aadhaar_number VARCHAR(16) NULL AFTER pan_number`
+    );
+    await pool.query(`ALTER TABLE customers ADD INDEX idx_customers_aadhaar (aadhaar_number)`);
+    console.log('Added column customers.aadhaar_number');
+  }
+}
+
 export async function initDatabase() {
   const rootConn = await createRootConnection();
   try {
@@ -65,10 +103,11 @@ export async function initDatabase() {
   console.log(`Schema tables verified (${statements.length} statements).`);
 
   await ensurePortfolioUpgrades();
+  await ensureUserAndCustomerUpgrades();
 
-  // Seed initial Main Admin if none exists
+  // Seed initial Main Admin if no admin/super_admin exists
   const [adminRows] = await pool.query<any[]>(
-    `SELECT id FROM users WHERE role = 'admin' LIMIT 1`
+    `SELECT id FROM users WHERE role IN ('super_admin', 'admin') LIMIT 1`
   );
   if (adminRows.length === 0) {
     const adminName = process.env.SEED_ADMIN_NAME || 'Rajeshbhai';
