@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-server
+.env
+*.local
+*.mp4
+*.tsbuildinfo
+.tmp_*
+server/uploads/*
+!server/uploads/.gitkeep
