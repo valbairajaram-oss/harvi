@@ -185,6 +185,18 @@ router.delete('/:id', async (req: AuthRequest, res) => {
     `UPDATE customer_documents SET uploaded_by_user_id = ? WHERE uploaded_by_user_id = ?`,
     [req.user!.id, id]
   );
+  await pool.query(
+    `UPDATE ledger_entries SET created_by_user_id = ? WHERE created_by_user_id = ?`,
+    [req.user!.id, id]
+  );
+  await pool.query(
+    `UPDATE farm_seasons SET created_by_user_id = ? WHERE created_by_user_id = ?`,
+    [req.user!.id, id]
+  );
+  await pool.query(
+    `UPDATE relatives SET created_by_user_id = ? WHERE created_by_user_id = ?`,
+    [req.user!.id, id]
+  );
   await pool.query(`DELETE FROM users WHERE id = ?`, [id]);
 
   res.json({ ok: true });

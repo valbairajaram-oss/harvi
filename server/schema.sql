@@ -126,3 +126,69 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_by CHAR(36) NULL,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS ledger_entries (
+  id CHAR(36) PRIMARY KEY,
+  created_by_user_id CHAR(36) NOT NULL,
+  entry_type ENUM('income', 'expense') NOT NULL DEFAULT 'expense',
+  category VARCHAR(100) NOT NULL,
+  title VARCHAR(180) NOT NULL,
+  amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  payment_mode ENUM('Cash', 'UPI', 'Bank') NOT NULL DEFAULT 'Cash',
+  entry_date DATE NOT NULL,
+  notes TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_ledger_date (entry_date DESC),
+  INDEX idx_ledger_type_cat (entry_type, category),
+  CONSTRAINT fk_ledger_user FOREIGN KEY (created_by_user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS farm_seasons (
+  id CHAR(36) PRIMARY KEY,
+  created_by_user_id CHAR(36) NOT NULL,
+  season_name VARCHAR(120) NOT NULL,
+  farm_name VARCHAR(120) NOT NULL,
+  crop_name VARCHAR(120) NULL,
+  bhagiya_name VARCHAR(120) NOT NULL,
+  bhagiya_mobile VARCHAR(15) NULL,
+  bhagiya_share_percent DECIMAL(5, 2) NOT NULL DEFAULT 25.00,
+  status ENUM('active', 'settled') NOT NULL DEFAULT 'active',
+  notes TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_farm_season_user FOREIGN KEY (created_by_user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS farm_entries (
+  id CHAR(36) PRIMARY KEY,
+  season_id CHAR(36) NOT NULL,
+  entry_type ENUM('expense', 'income', 'upad') NOT NULL DEFAULT 'expense',
+  category VARCHAR(100) NOT NULL,
+  paid_by ENUM('owner', 'bhagiya', 'shared') NOT NULL DEFAULT 'owner',
+  quantity_note VARCHAR(120) NULL,
+  amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  entry_date DATE NOT NULL,
+  notes TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_farm_entry_season_date (season_id, entry_date DESC),
+  CONSTRAINT fk_farm_entry_season FOREIGN KEY (season_id) REFERENCES farm_seasons(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS relatives (
+  id CHAR(36) PRIMARY KEY,
+  created_by_user_id CHAR(36) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  mobile VARCHAR(15) NULL,
+  relation VARCHAR(80) NOT NULL DEFAULT 'અન્ય',
+  village VARCHAR(120) NULL,
+  address TEXT NULL,
+  family_members_count INT NOT NULL DEFAULT 1,
+  invite_mode VARCHAR(40) NOT NULL DEFAULT 'કંકોત્રી રૂબરૂ',
+  group_tag VARCHAR(40) NOT NULL DEFAULT 'Regular',
+  is_invited BOOLEAN NOT NULL DEFAULT FALSE,
+  notes TEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_relatives_name (name),
+  INDEX idx_relatives_village (village),
+  INDEX idx_relatives_relation (relation),
+  CONSTRAINT fk_relatives_user FOREIGN KEY (created_by_user_id) REFERENCES users(id)
+);

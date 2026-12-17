@@ -13,6 +13,9 @@ import portfoliosRoutes from './routes/portfolios.js';
 import documentsRoutes from './routes/documents.js';
 import templatesRoutes from './routes/templates.js';
 import importExportRoutes from './routes/importExport.js';
+import ledgerRoutes from './routes/ledger.js';
+import agricultureRoutes from './routes/agriculture.js';
+import relativesRoutes from './routes/relatives.js';
 
 const app = express();
 
@@ -36,6 +39,9 @@ app.use('/api/visits', visitsRoutes);
 app.use('/api/portfolios', portfoliosRoutes);
 app.use('/api/documents', documentsRoutes);
 app.use('/api/templates', templatesRoutes);
+app.use('/api/ledger', ledgerRoutes);
+app.use('/api/agriculture', agricultureRoutes);
+app.use('/api/relatives', relativesRoutes);
 app.use('/api', importExportRoutes);
 
 const distDir = path.resolve(process.cwd(), 'dist');

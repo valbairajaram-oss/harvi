@@ -196,3 +196,77 @@ export interface BulkImportResult {
   createdPortfolios: number;
   skippedRows: number;
 }
+
+export interface LedgerEntry {
+  id: string;
+  entry_type: 'income' | 'expense';
+  category: string;
+  title: string;
+  amount: number | string;
+  payment_mode: 'Cash' | 'UPI' | 'Bank';
+  entry_date: string;
+  notes?: string | null;
+}
+
+export interface LedgerSummary {
+  totalIncome: number;
+  totalExpense: number;
+  netBalance: number;
+  byCategory: { category: string; income: number; expense: number }[];
+}
+
+export interface FarmSeasonSummary {
+  totalIncome: number;
+  totalExpense: number;
+  netProfit: number;
+  bhagiyaShareAmount: number;
+  bhagiyaPaidExpense: number;
+  totalUpad: number;
+  finalBalancePayableToBhagiya: number;
+}
+
+export interface FarmSeason {
+  id: string;
+  season_name: string;
+  farm_name: string;
+  crop_name?: string | null;
+  bhagiya_name: string;
+  bhagiya_mobile?: string | null;
+  bhagiya_share_percent: number;
+  status: 'active' | 'settled';
+  notes?: string | null;
+  summary?: FarmSeasonSummary;
+}
+
+export interface FarmEntry {
+  id: string;
+  season_id: string;
+  entry_type: 'expense' | 'income' | 'upad';
+  category: string;
+  paid_by: 'owner' | 'bhagiya' | 'shared';
+  quantity_note?: string | null;
+  amount: number | string;
+  entry_date: string;
+  notes?: string | null;
+}
+
+export interface RelativeItem {
+  id: string;
+  name: string;
+  mobile?: string | null;
+  relation: string;
+  village?: string | null;
+  address?: string | null;
+  family_members_count: number;
+  invite_mode: string;
+  group_tag: string;
+  is_invited: boolean;
+  notes?: string | null;
+}
+
+export interface RelativesTotals {
+  totalFamilies: number;
+  totalPersons: number;
+  invitedCount: number;
+  pendingCount: number;
+}

@@ -416,3 +416,59 @@ Add 10 realistic Gujarati customer records (preserving existing `satish` data) c
   - Monthly Mutual Fund SIP (`Top-Up Eligible`, `Due Soon`)
   - Yearly Vehicle Insurance (`Paid` up to current year / `Due Soon`)
 - **Case Paper Notes & Document Records:** Multiple chronological notes (Latest-First) across customers.
+
+---
+
+## 11. Personal Finance, Agriculture (Bhagiya & Upad) & Relatives / Kankotri Modules
+
+### 11.1 Role Access Matrix (Updated)
+| Module / Menu | `super_admin` | `admin` (Main Admin) | `user` (Staff) |
+| :--- | :---: | :---: | :---: |
+| Dashboard, Customers, Case Paper, Settings | ✅ | ✅ | ✅ (Assigned/Permitted) |
+| **Income & Expense (`આવક-જાવક`)** | ✅ | ✅ | ❌ |
+| **Agriculture & Bhagiya (`ખેતી & ભાગીયા`)** | ✅ | ✅ | ❌ |
+| **Relatives & Kankotri (`સગા-સંબંધી / કંકોત્રી`)** | ✅ | ✅ | ❌ |
+| User Management & Excel Import/Backup | ✅ | ❌ | ❌ |
+
+> Backend routes for all 3 new menus use `authenticate` + `requireAdmin` (allowing both `super_admin` and `admin`, returning `403` for `user`), and appear in both Desktop Tabs & Mobile Side Drawer.
+
+---
+
+### 11.2 Menu 1: Income & Expense Ledger (`ledger_entries` — `આવક-જાવક અને ખર્ચ`)
+- **Database Table (`ledger_entries`):**
+  - `id` (UUID PK), `created_by_user_id` (FK -> `users.id`), `entry_type` (`income` | `expense`), `category` (e.g., `ઓફિસ ખર્ચ (Office)`, `ઘર ખર્ચ (Home)`, `એજ્યુકેશન (Education)`, `પેટ્રોલ/મુસાફરી (Travel)`, `દવા/મેડિકલ (Medical)`, `બિઝનેસ આવક (Commission)`, `અન્ય (Other)` + custom categories), `title`, `amount` (DECIMAL 12,2), `payment_mode` (`Cash` | `UPI` | `Bank`), `entry_date` (DATE), `notes` (TEXT), `created_at`.
+- **Features:**
+  - Monthly & Custom Date-Range **Summary Cards**: **કુલ આવક (Total Income)**, **કુલ જાવક (Total Expense)**, **ચોખ્ખું બેલેન્સ (Net Balance)**, plus **Category-wise Breakdown** (how much spent on Office vs Home vs Education).
+  - Quick Add / Edit / Delete entry + Filter by Type (`All` / `આવક` / `જાવક`), Category, Payment Mode, and Month.
+  - Export filtered ledger to `.xlsx` for CA/personal accounting.
+
+---
+
+### 11.3 Menu 2: Agriculture, Bhagiya & Upad (`farm_seasons` + `farm_entries` — `ખેતીવાડી અને ભાગીયા હિસાબ`)
+- **Database Tables:**
+  1. **`farm_seasons`:** `id` (UUID PK), `created_by_user_id`, `season_name` (e.g., `ચોમાસુ 2026`), `farm_name` (`સીમ ખેતર` / `વાડી`), `crop_name` (`કપાસ`, `મગફળી`, `ઘઉં`), `bhagiya_name`, `bhagiya_mobile`, `bhagiya_share_percent` (DECIMAL 5,2 — e.g., `25.00`, `33.33`, `50.00`), `status` (`active` | `settled`), `notes`, `created_at`.
+  2. **`farm_entries`:** `id` (UUID PK), `season_id` (FK -> `farm_seasons.id` CASCADE), `entry_type` (`expense` | `income` | `upad`), `category` (`બિયારણ`, `ખાતર`, `દવા`, `ખેડ/ટ્રેક્ટર`, `મજૂરી`, `પાણી/લાઈટ`, `પાક વેચાણ`, `ભાગીયા ઉપાડ`, `અન્ય`), `paid_by` (`owner` | `bhagiya` | `shared`), `quantity_note` (e.g., `40 મણ × ₹1,450`), `amount` (DECIMAL 12,2), `entry_date` (DATE), `notes`, `created_at`.
+- **Auto Settlement Calculation (`ભાગીયા હિસાબ`):**
+  - **Total Crop Income (`કુલ પાક આવક`)** − **Total Farm Expense (`કુલ ખેતી ખર્ચ`)** = **Net Farm Profit (`ચોખ્ખો નફો`)**.
+  - **Bhagiya Share (`ભાગીયાનો ભાગ`):** `Net Profit × (bhagiya_share_percent / 100)` (+ reimbursement if Bhagiya paid any shared/owner expense).
+  - **Total Upad (`ભાગીયા ઉપાડ`):** Sum of all `entry_type = 'upad'` advances given to Bhagiya.
+  - **Final Settlement Balance (`આપવાના / લેવાના બાકી`):** `Bhagiya Share − Total Upad` (clearly shows whether Owner owes Bhagiya or Bhagiya owes Owner!).
+  - **1-Click WhatsApp Hisab:** Sends the complete season income, expense, share, total upad, and final balance to `bhagiya_mobile` on WhatsApp!
+
+---
+
+### 11.4 Menu 3: Relatives & Kankotri Directory (`relatives` — `સગા-સંબંધી અને કંકોત્રી લિસ્ટ`)
+- **Database Table (`relatives`):**
+  - `id` (UUID PK), `created_by_user_id`, `name` (Indexed), `mobile` (Nullable, Indexed), `relation` (`મોસાળ`, `કાકા-બાપા`, `સાસરી`, `ફઈ-ફુઆ`, `મામા-માસી`, `મિત્રો`, `ગામના`, `અન્ય`), `village` (Indexed), `address` (TEXT — full postal/courier address), `family_members_count` (INT DEFAULT 1 — for event/meal headcount), `invite_mode` (`કંકોત્રી રૂબરૂ` | `પોસ્ટ / કુરિયર` | `WhatsApp Only` | `Both`), `group_tag` (`VIP` | `Regular`), `is_invited` (BOOLEAN DEFAULT FALSE), `notes`, `created_at`.
+- **Features:**
+  - **Instant Filters & Headcount Bar:** Search by Name/Mobile/Village/Address; filter by `Village (ગામ વાઈઝ)`, `Relation (સંબંધ)`, `Invite Mode`, and `Pending vs Sent` — with live counters for **Total Families (`કુલ પરિવાર`)** & **Total Persons (`કુલ સભ્યો`)**.
+  - **Kankotri Checklist Mode:** One-tap toggle **`Sent / મોકલી` ✅** per family while distributing invitations + **"Reset All for New Event"** button when planning the next function!
+  - **1-Click WhatsApp Invitation:** Send editable Gujarati Kankotri / Event invitation message (with optional link/text) directly to any relative's WhatsApp.
+  - **Print / Excel Export:** Download filtered Kankotri address list as `.xlsx` (or clean printable address list) for printing envelopes/stickers.
+
+---
+
+### 11.5 Modular Build Order (Low-Token Implementation)
+1. **Step A (DB + Backend):** Add `ledger_entries`, `farm_seasons`, `farm_entries`, `relatives` tables to `server/schema.sql` & `server/initDb.ts`, plus 3 clean Express route modules (`server/routes/ledger.ts`, `server/routes/agriculture.ts`, `server/routes/relatives.ts`) protected by `authenticate` + `requireAdmin`.
+2. **Step B (Frontend Types, API & Nav):** Update `src/types/domain.ts`, `src/i18n/gu.json` & `en.json`, `src/api/`, and add the 3 menu items in `src/App.tsx` (visible to both `super_admin` and `admin`).
+3. **Step C (3 UI Pages):** Build `src/pages/Ledger.tsx`, `src/pages/Agriculture.tsx`, and `src/pages/Relatives.tsx`, then build (`build:server` + `build`) and verify live endpoints!

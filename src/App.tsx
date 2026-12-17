@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  BookHeart,
   FileSpreadsheet,
   FileText,
   Globe,
@@ -7,7 +8,9 @@ import {
   LogOut,
   Menu,
   Settings,
+  Sprout,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { fetchSettings } from './api/settings';
@@ -17,15 +20,27 @@ import { useAlarmScheduler } from './hooks/useAlarmScheduler';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { I18nProvider, useI18n } from './i18n';
 import { AdminUsersPage } from './pages/AdminUsers';
+import { AgriculturePage } from './pages/Agriculture';
 import { CasePaperPage } from './pages/CasePaper';
 import { CustomersPage } from './pages/Customers';
 import { DashboardPage } from './pages/Dashboard';
 import { ImportExportPage } from './pages/ImportExport';
+import { LedgerPage } from './pages/Ledger';
 import { LoginPage } from './pages/Login';
+import { RelativesPage } from './pages/Relatives';
 import { SettingsPage } from './pages/Settings';
 import type { AppSettings } from './types/domain';
 
-type Tab = 'dashboard' | 'customers' | 'case-paper' | 'import' | 'settings' | 'users';
+type Tab =
+  | 'dashboard'
+  | 'customers'
+  | 'case-paper'
+  | 'ledger'
+  | 'agriculture'
+  | 'relatives'
+  | 'import'
+  | 'settings'
+  | 'users';
 
 function AppShell() {
   const { user, loading, logout } = useAuth();
@@ -41,7 +56,7 @@ function AppShell() {
     if (!user) return;
     fetchSettings()
       .then((res) => setSettings(res.settings))
-      .catch(() => {});
+      .catch(() => { });
   }, [user]);
 
   const { dashboard, dueAlarms, refreshDashboard, confirmAlarm, snoozeAlarm } =
@@ -60,6 +75,7 @@ function AppShell() {
   }
 
   const isSuperAdmin = user.role === 'super_admin';
+  const isAdminOrSuper = user.role === 'super_admin' || user.role === 'admin';
   const roleLabel =
     user.role === 'super_admin'
       ? t('roleSuperAdmin')
@@ -80,16 +96,22 @@ function AppShell() {
     id: Tab;
     label: string;
     icon: typeof LayoutDashboard;
+    adminOnly?: boolean;
     superAdminOnly?: boolean;
   }[] = [
-    { id: 'dashboard', label: t('navDashboard'), icon: LayoutDashboard },
-    { id: 'customers', label: t('navCustomers'), icon: FileText },
-    { id: 'import', label: t('navImport'), icon: FileSpreadsheet, superAdminOnly: true },
-    { id: 'settings', label: t('navSettings'), icon: Settings },
-    { id: 'users', label: t('navUsers'), icon: Users, superAdminOnly: true },
-  ];
+      { id: 'dashboard', label: t('navDashboard'), icon: LayoutDashboard },
+      { id: 'customers', label: t('navCustomers'), icon: FileText },
+      { id: 'ledger', label: t('navLedger'), icon: Wallet, adminOnly: true },
+      { id: 'agriculture', label: t('navAgriculture'), icon: Sprout, adminOnly: true },
+      { id: 'relatives', label: t('navRelatives'), icon: BookHeart, adminOnly: true },
+      { id: 'import', label: t('navImport'), icon: FileSpreadsheet, superAdminOnly: true },
+      { id: 'settings', label: t('navSettings'), icon: Settings },
+      { id: 'users', label: t('navUsers'), icon: Users, superAdminOnly: true },
+    ];
 
-  const visibleNavItems = navItems.filter((item) => !item.superAdminOnly || isSuperAdmin);
+  const visibleNavItems = navItems.filter(
+    (item) => (!item.superAdminOnly || isSuperAdmin) && (!item.adminOnly || isAdminOrSuper)
+  );
 
   const selectTab = (id: Tab) => {
     if (id === 'customers') setCustomerQuery('');
@@ -146,7 +168,7 @@ function AppShell() {
       </header>
 
       {/* Desktop horizontal tabs */}
-      <nav className="hidden md:block bg-white border-b border-[#E5DEC9] px-4">
+      <nav className=" 11  hidden md:block bg-white border-b border-[#E5DEC9] px-4">
         <div className="max-w-6xl mx-auto flex gap-1 overflow-x-auto">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
@@ -156,11 +178,10 @@ function AppShell() {
                 key={item.id}
                 type="button"
                 onClick={() => selectTab(item.id)}
-                className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer transition ${
-                  active
+                className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer transition ${active
                     ? 'border-[#B8923A] text-[#0B2341]'
                     : 'border-transparent text-slate-500 hover:text-[#0B2341]'
-                }`}
+                  }`}
               >
                 <Icon className="w-4 h-4" />
                 {item.label}
@@ -209,11 +230,10 @@ function AppShell() {
                     key={item.id}
                     type="button"
                     onClick={() => selectTab(item.id)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left cursor-pointer transition ${
-                      active
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-left cursor-pointer transition ${active
                         ? 'bg-[#0B2341] text-white'
                         : 'text-[#0B2341] hover:bg-[#FAF7F0]'
-                    }`}
+                      }`}
                   >
                     <Icon className={`w-4 h-4 ${active ? 'text-[#E5C76B]' : 'text-[#B8923A]'}`} />
                     {item.label}
@@ -276,6 +296,12 @@ function AppShell() {
             onAlarmUpdated={() => refreshDashboard(false)}
           />
         )}
+
+        {tab === 'ledger' && isAdminOrSuper && <LedgerPage />}
+
+        {tab === 'agriculture' && isAdminOrSuper && <AgriculturePage />}
+
+        {tab === 'relatives' && isAdminOrSuper && <RelativesPage />}
 
         {tab === 'import' && isSuperAdmin && <ImportExportPage />}
 
