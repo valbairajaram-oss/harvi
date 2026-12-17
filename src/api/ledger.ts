@@ -1,4 +1,4 @@
-import { apiFetch, beginApiRequest, endApiRequest, getAuthToken } from './client';
+import { apiFetch, apiUrl, beginApiRequest, endApiRequest, getAuthToken } from './client';
 import type { LedgerEntry, LedgerSummary } from '../types/domain';
 
 export function listLedger(params: {
@@ -50,7 +50,7 @@ export async function downloadLedgerExcel(params: {
   const token = getAuthToken();
   beginApiRequest();
   try {
-    const res = await fetch(`/api/ledger/export?${sp.toString()}`, {
+    const res = await fetch(apiUrl(`/ledger/export?${sp.toString()}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error('Export failed');

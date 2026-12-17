@@ -1,4 +1,4 @@
-import { apiFetch, beginApiRequest, endApiRequest, getAuthToken } from './client';
+import { apiFetch, apiUrl, beginApiRequest, endApiRequest, getAuthToken } from './client';
 import type { Customer, CustomerDocument, Portfolio, Visit } from '../types/domain';
 
 export function listCustomers(params: {
@@ -39,7 +39,7 @@ export async function createCustomer(payload: Partial<Customer>) {
   const token = getAuthToken();
   beginApiRequest();
   try {
-    const res = await fetch('/api/customers', {
+    const res = await fetch(apiUrl('/customers'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

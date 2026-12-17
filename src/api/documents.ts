@@ -1,4 +1,4 @@
-import { apiFetch, getAuthToken } from './client';
+import { apiFetch, apiUrl, getAuthToken } from './client';
 import type { CustomerDocument, DocumentType } from '../types/domain';
 
 export async function uploadCustomerDocuments(
@@ -26,7 +26,7 @@ export async function uploadCustomerDocuments(
 
 export function getDocumentFileUrl(docId: string, download = false) {
   const token = getAuthToken() || '';
-  return `/api/documents/file/${docId}?token=${encodeURIComponent(token)}${download ? '&download=1' : ''}`;
+  return apiUrl(`/documents/file/${docId}?token=${encodeURIComponent(token)}${download ? '&download=1' : ''}`);
 }
 
 export function deleteCustomerDocument(docId: string) {

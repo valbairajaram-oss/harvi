@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['logo.jpg'],
       manifest: {
-        name: 'HARVI Investment and Insurance — VMS',
-        short_name: 'HARVI VMS',
+        name: 'Harvi VMS',
+        short_name: 'Harvi VMS',
         description: 'Private Visitor, Portfolio & Document Management System for LIC & Mutual Fund',
         theme_color: '#0B2341',
         background_color: '#FAF7F0',

@@ -1,4 +1,4 @@
-import { apiFetch, beginApiRequest, endApiRequest, getAuthToken } from './client';
+import { apiFetch, apiUrl, beginApiRequest, endApiRequest, getAuthToken } from './client';
 import type { BulkImportResult } from '../types/domain';
 
 export function uploadExcelFile(file: File) {
@@ -14,7 +14,7 @@ export async function downloadBackup(format: 'xlsx' | 'json') {
   const token = getAuthToken();
   beginApiRequest();
   try {
-    const res = await fetch(`/api/export/backup?format=${format}`, {
+    const res = await fetch(apiUrl(`/export/backup?format=${format}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) {

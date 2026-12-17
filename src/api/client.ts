@@ -1,5 +1,12 @@
 const TOKEN_KEY = 'harvi_vms_token';
 
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+
+export function apiUrl(path: string): string {
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${clean}`;
+}
+
 type Listener = (count: number) => void;
 let activeCount = 0;
 const listeners = new Set<Listener>();
@@ -54,7 +61,7 @@ export async function apiFetch<T>(
 
   if (!silent) beginApiRequest();
   try {
-    const res = await fetch(`/api${path}`, { ...fetchOpts, headers });
+    const res = await fetch(apiUrl(path), { ...fetchOpts, headers });
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {

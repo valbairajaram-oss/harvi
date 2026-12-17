@@ -1,4 +1,4 @@
-import { apiFetch, beginApiRequest, endApiRequest, getAuthToken } from './client';
+import { apiFetch, apiUrl, beginApiRequest, endApiRequest, getAuthToken } from './client';
 import type { RelativeItem, RelativesTotals } from '../types/domain';
 
 export function listRelatives(params: {
@@ -61,7 +61,7 @@ export async function downloadRelativesExcel(params: {
   const token = getAuthToken();
   beginApiRequest();
   try {
-    const res = await fetch(`/api/relatives/export?${sp.toString()}`, {
+    const res = await fetch(apiUrl(`/relatives/export?${sp.toString()}`), {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error('Export failed');
