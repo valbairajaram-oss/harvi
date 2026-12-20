@@ -18,6 +18,7 @@ import {
   updateFarmSeason,
 } from '../api/agriculture';
 import { useI18n } from '../i18n';
+import { appendWhatsAppFooter } from '../utils/whatsapp';
 import { formatDisplayDate, toDateInput } from '../utils/dateHelpers';
 import type { FarmEntry, FarmSeason, FarmSeasonSummary } from '../types/domain';
 
@@ -154,9 +155,11 @@ export function AgriculturePage() {
       bal >= 0
         ? `ભાગીયાને આપવાના બાકી: ₹${bal.toLocaleString('en-IN')}`
         : `ભાગીયા પાસેથી લેવાના (વધુ ઉપાડ): ₹${Math.abs(bal).toLocaleString('en-IN')}`;
-    const text = `નમસ્તે ${season.bhagiya_name},\n🌾 ${season.farm_name} (${season.season_name}${
-      season.crop_name ? ` - ${season.crop_name}` : ''
-    }) નો હિસાબ:\n\n• કુલ પાક આવક: ₹${summary.totalIncome.toLocaleString('en-IN')}\n• કુલ ખેતી ખર્ચ: ₹${summary.totalExpense.toLocaleString('en-IN')}\n• ચોખ્ખો નફો: ₹${summary.netProfit.toLocaleString('en-IN')}\n• તમારો ભાગ (${season.bhagiya_share_percent}%): ₹${summary.bhagiyaShareAmount.toLocaleString('en-IN')}\n• તમે ભરેલ ખર્ચ: ₹${summary.bhagiyaPaidExpense.toLocaleString('en-IN')}\n• કુલ ઉપાડ: ₹${summary.totalUpad.toLocaleString('en-IN')}\n\n📌 ${balLabel}`;
+    const text = appendWhatsAppFooter(
+      `નમસ્તે ${season.bhagiya_name},\n🌾 ${season.farm_name} (${season.season_name}${
+        season.crop_name ? ` - ${season.crop_name}` : ''
+      }) નો હિસાબ:\n\n• કુલ પાક આવક: ₹${summary.totalIncome.toLocaleString('en-IN')}\n• કુલ ખેતી ખર્ચ: ₹${summary.totalExpense.toLocaleString('en-IN')}\n• ચોખ્ખો નફો: ₹${summary.netProfit.toLocaleString('en-IN')}\n• તમારો ભાગ (${season.bhagiya_share_percent}%): ₹${summary.bhagiyaShareAmount.toLocaleString('en-IN')}\n• તમે ભરેલ ખર્ચ: ₹${summary.bhagiyaPaidExpense.toLocaleString('en-IN')}\n• કુલ ઉપાડ: ₹${summary.totalUpad.toLocaleString('en-IN')}\n\n📌 ${balLabel}`
+    );
     window.open(
       `https://wa.me/91${season.bhagiya_mobile}?text=${encodeURIComponent(text)}`,
       '_blank',

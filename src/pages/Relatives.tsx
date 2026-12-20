@@ -18,6 +18,7 @@ import {
   resetAllInvited,
   updateRelative,
 } from '../api/relatives';
+import { appendWhatsAppFooter } from '../utils/whatsapp';
 import { useI18n } from '../i18n';
 import type { RelativeItem, RelativesTotals } from '../types/domain';
 
@@ -120,7 +121,7 @@ export function RelativesPage() {
 
   const sendKankotriWhatsApp = (r: RelativeItem) => {
     if (!r.mobile) return;
-    const msg = inviteMessage.split('{name}').join(r.name);
+    const msg = appendWhatsAppFooter(inviteMessage.split('{name}').join(r.name));
     window.open(
       `https://wa.me/91${r.mobile}?text=${encodeURIComponent(msg)}`,
       '_blank',

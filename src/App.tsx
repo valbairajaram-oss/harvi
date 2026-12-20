@@ -16,6 +16,7 @@ import {
 import { fetchSettings } from './api/settings';
 import { AlarmPopup } from './components/AlarmPopup';
 import { GlobalLoader } from './components/GlobalLoader';
+import { PoweredByFooter } from './components/PoweredByFooter';
 import { useAlarmScheduler } from './hooks/useAlarmScheduler';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { I18nProvider, useI18n } from './i18n';
@@ -317,6 +318,8 @@ function AppShell() {
 
         {tab === 'users' && isSuperAdmin && <AdminUsersPage />}
       </main>
+
+      <PoweredByFooter />
 
       {activeAlarm && (
         <AlarmPopup

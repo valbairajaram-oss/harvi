@@ -18,6 +18,7 @@ import { PortfolioTab } from '../components/PortfolioTab';
 import { VisitForm } from '../components/VisitForm';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
+import { appendWhatsAppFooter } from '../utils/whatsapp';
 import { formatDisplayDate, formatDisplayDateTime } from '../utils/dateHelpers';
 import type { Customer, CustomerDocument, Portfolio, Visit } from '../types/domain';
 
@@ -146,7 +147,9 @@ export function CasePaperPage({
               {t('callNow')}
             </a>
             <a
-              href={`https://wa.me/91${customer.mobile}`}
+              href={`https://wa.me/91${customer.mobile}?text=${encodeURIComponent(
+                appendWhatsAppFooter(`નમસ્તે ${customer.name},`)
+              )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] text-white text-xs font-medium"

@@ -125,6 +125,8 @@ router.post('/whatsapp-link', async (req, res) => {
     message = `${message}\n\n📌 ${pending_summary}`;
   }
 
+  message = `${message.trim()}\n\nPowered by:\nhttps://navjivaninfotech.vercel.app/`;
+
   const whatsappUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
   res.json({ message, whatsappUrl });
 });

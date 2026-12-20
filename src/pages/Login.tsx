@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Lock, User, Globe } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
+import { PoweredByFooter } from '../components/PoweredByFooter';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -25,8 +26,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#FAF7F0]">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-[#E5DEC9] p-6 sm:p-8">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F0]">
+      <div className="flex-1 flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-[#E5DEC9] p-6 sm:p-8">
         <div className="flex justify-end mb-2">
           <button
             type="button"
@@ -102,7 +104,9 @@ export function LoginPage() {
             {submitting ? t('loggingIn') : t('loginButton')}
           </button>
         </form>
+        </div>
       </div>
+      <PoweredByFooter />
     </div>
   );
 }
