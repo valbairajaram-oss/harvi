@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Phone, Plus, Search, User } from 'lucide-react';
+import { Phone, Plus, Printer, Search, User } from 'lucide-react';
 import { listCustomers, listFilterUsers, listVillages } from '../api/customers';
+import { downloadTapalPdf } from '../api/tapal';
 import { CustomerFormModal } from '../components/CustomerFormModal';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
@@ -65,6 +66,14 @@ export function CustomersPage({
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#B8923A]"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => downloadTapalPdf({ source: 'customers', q, village })}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium cursor-pointer shrink-0"
+          >
+            <Printer className="w-4 h-4" />
+            ટપાલ PDF
+          </button>
           <button
             type="button"
             onClick={() => setShowAdd(true)}

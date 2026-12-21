@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   BookHeart,
   FileSpreadsheet,
   FileText,
   Globe,
   LayoutDashboard,
+  ListTodo,
   LogOut,
   Menu,
+  Package,
   Settings,
   Sprout,
   Users,
@@ -28,8 +31,11 @@ import { DashboardPage } from './pages/Dashboard';
 import { ImportExportPage } from './pages/ImportExport';
 import { LedgerPage } from './pages/Ledger';
 import { LoginPage } from './pages/Login';
+import { PublicWebsite } from './pages/PublicWebsite';
 import { RelativesPage } from './pages/Relatives';
 import { SettingsPage } from './pages/Settings';
+import { TodoListPage } from './pages/TodoList';
+import { WebProductsAdminPage } from './pages/WebProductsAdmin';
 import type { AppSettings } from './types/domain';
 
 type Tab =
@@ -39,6 +45,8 @@ type Tab =
   | 'ledger'
   | 'agriculture'
   | 'relatives'
+  | 'web-products'
+  | 'todos'
   | 'import'
   | 'settings'
   | 'users';
@@ -102,9 +110,11 @@ function AppShell() {
   }[] = [
       { id: 'dashboard', label: t('navDashboard'), icon: LayoutDashboard },
       { id: 'customers', label: t('navCustomers'), icon: FileText },
+      { id: 'todos', label: 'To-Do List', icon: ListTodo },
       { id: 'ledger', label: t('navLedger'), icon: Wallet, adminOnly: true },
       { id: 'agriculture', label: t('navAgriculture'), icon: Sprout, adminOnly: true },
       { id: 'relatives', label: t('navRelatives'), icon: BookHeart, adminOnly: true },
+      { id: 'web-products', label: 'Web Products', icon: Package, adminOnly: true },
       { id: 'import', label: t('navImport'), icon: FileSpreadsheet, superAdminOnly: true },
       { id: 'settings', label: t('navSettings'), icon: Settings },
       { id: 'users', label: t('navUsers'), icon: Users, superAdminOnly: true },
@@ -304,6 +314,10 @@ function AppShell() {
 
         {tab === 'relatives' && isAdminOrSuper && <RelativesPage />}
 
+        {tab === 'web-products' && isAdminOrSuper && <WebProductsAdminPage />}
+
+        {tab === 'todos' && <TodoListPage />}
+
         {tab === 'import' && isSuperAdmin && <ImportExportPage />}
 
         {tab === 'settings' && (
@@ -337,6 +351,18 @@ function AppShell() {
 }
 
 export default function App() {
+  const isNative = Capacitor.isNativePlatform();
+  const isAdminRoute =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/harviport');
+
+  if (!isNative && !isAdminRoute) {
+    return (
+      <I18nProvider>
+        <PublicWebsite />
+      </I18nProvider>
+    );
+  }
+
   return (
     <I18nProvider>
       <AuthProvider>

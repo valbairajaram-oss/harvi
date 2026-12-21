@@ -13,7 +13,6 @@ import {
 import { deleteCustomer, getCustomerDetail } from '../api/customers';
 import { updateVisitAction } from '../api/visits';
 import { CustomerFormModal } from '../components/CustomerFormModal';
-import { DocumentVault } from '../components/DocumentVault';
 import { PortfolioTab } from '../components/PortfolioTab';
 import { VisitForm } from '../components/VisitForm';
 import { useAuth } from '../hooks/useAuth';
@@ -22,7 +21,7 @@ import { appendWhatsAppFooter } from '../utils/whatsapp';
 import { formatDisplayDate, formatDisplayDateTime } from '../utils/dateHelpers';
 import type { Customer, CustomerDocument, Portfolio, Visit } from '../types/domain';
 
-type CaseTab = 'notes' | 'policies' | 'documents';
+type CaseTab = 'notes' | 'policies';
 
 export function CasePaperPage({
   customerId,
@@ -46,7 +45,7 @@ export function CasePaperPage({
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
-  const [documents, setDocuments] = useState<CustomerDocument[]>([]);
+  const [, setDocuments] = useState<CustomerDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
 
@@ -189,7 +188,6 @@ export function CasePaperPage({
             [
               ['notes', `${t('tabNotesHistory')} (${visits.length})`],
               ['policies', `${t('tabPolicies')} (${portfolios.length})`],
-              ['documents', `${t('tabDocuments')} (${documents.length})`],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -295,10 +293,6 @@ export function CasePaperPage({
                 onAlarmUpdated();
               }}
             />
-          )}
-
-          {tab === 'documents' && (
-            <DocumentVault customer={customer} documents={documents} onChanged={load} />
           )}
         </div>
       </div>

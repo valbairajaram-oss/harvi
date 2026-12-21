@@ -192,3 +192,31 @@ CREATE TABLE IF NOT EXISTS relatives (
   INDEX idx_relatives_relation (relation),
   CONSTRAINT fk_relatives_user FOREIGN KEY (created_by_user_id) REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS web_products (
+  id CHAR(36) PRIMARY KEY,
+  category VARCHAR(80) NOT NULL,
+  title VARCHAR(180) NOT NULL,
+  short_description VARCHAR(500) NOT NULL,
+  full_details TEXT NOT NULL,
+  benefits JSON NOT NULL,
+  badge VARCHAR(80) NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_web_products_cat (category, is_active, sort_order)
+);
+
+CREATE TABLE IF NOT EXISTS admin_todos (
+  id CHAR(36) PRIMARY KEY,
+  user_id CHAR(36) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  notes TEXT NULL,
+  priority ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
+  due_date DATE NULL,
+  is_done BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_todos_user_done (user_id, is_done, created_at DESC)
+);

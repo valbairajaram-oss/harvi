@@ -5,6 +5,7 @@ import {
   Edit3,
   MessageCircle,
   Plus,
+  Printer,
   RotateCcw,
   Trash2,
   Users,
@@ -19,6 +20,7 @@ import {
   updateRelative,
 } from '../api/relatives';
 import { appendWhatsAppFooter } from '../utils/whatsapp';
+import { downloadTapalPdf } from '../api/tapal';
 import { useI18n } from '../i18n';
 import type { RelativeItem, RelativesTotals } from '../types/domain';
 
@@ -172,6 +174,14 @@ export function RelativesPage() {
             >
               <Download className="w-3.5 h-3.5" />
               Excel લિસ્ટ
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadTapalPdf({ source: 'relatives', q, village })}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              ટપાલ PDF પ્રિન્ટ
             </button>
             <button
               type="button"

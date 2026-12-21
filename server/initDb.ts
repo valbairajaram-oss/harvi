@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { createRootConnection, pool, TIDB_DATABASE } from './db.js';
+import { ensureWebProductsTableAndSeed } from './routes/webProducts.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -199,6 +200,8 @@ export async function initDatabase() {
     }
     console.log('Seeded default Gujarati WhatsApp templates.');
   }
+
+  await ensureWebProductsTableAndSeed();
 
   console.log('Database initialization complete!');
 }

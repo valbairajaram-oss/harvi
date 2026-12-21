@@ -10,12 +10,14 @@ import settingsRoutes from './routes/settings.js';
 import customersRoutes from './routes/customers.js';
 import visitsRoutes from './routes/visits.js';
 import portfoliosRoutes from './routes/portfolios.js';
-import documentsRoutes from './routes/documents.js';
 import templatesRoutes from './routes/templates.js';
 import importExportRoutes from './routes/importExport.js';
 import ledgerRoutes from './routes/ledger.js';
 import agricultureRoutes from './routes/agriculture.js';
 import relativesRoutes from './routes/relatives.js';
+import webProductsRoutes from './routes/webProducts.js';
+import tapalRoutes from './routes/tapal.js';
+import todosRoutes from './routes/todos.js';
 
 const app = express();
 
@@ -37,11 +39,17 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/customers', customersRoutes);
 app.use('/api/visits', visitsRoutes);
 app.use('/api/portfolios', portfoliosRoutes);
-app.use('/api/documents', documentsRoutes);
+// Document upload is hidden/disabled per user request
+app.use('/api/documents', (_req, res) => {
+  res.status(404).json({ error: 'Document upload is currently disabled' });
+});
 app.use('/api/templates', templatesRoutes);
 app.use('/api/ledger', ledgerRoutes);
 app.use('/api/agriculture', agricultureRoutes);
 app.use('/api/relatives', relativesRoutes);
+app.use('/api/web-products', webProductsRoutes);
+app.use('/api/tapal', tapalRoutes);
+app.use('/api/todos', todosRoutes);
 app.use('/api', importExportRoutes);
 
 const distDir = path.resolve(process.cwd(), 'dist');
