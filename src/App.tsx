@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchSettings } from './api/settings';
+import { setCachedPublicContact } from './utils/whatsapp';
 import { AlarmPopup } from './components/AlarmPopup';
 import { GlobalLoader } from './components/GlobalLoader';
 import { PoweredByFooter } from './components/PoweredByFooter';
@@ -64,7 +65,10 @@ function AppShell() {
   useEffect(() => {
     if (!user) return;
     fetchSettings()
-      .then((res) => setSettings(res.settings))
+      .then((res) => {
+        setSettings(res.settings);
+        setCachedPublicContact(res.settings);
+      })
       .catch(() => { });
   }, [user]);
 

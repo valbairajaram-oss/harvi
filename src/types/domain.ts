@@ -47,6 +47,10 @@ export interface AppSettings {
   due_alert_days_sip: number;
   default_language: 'gu' | 'en';
   alarm_tone: string;
+  public_contact_name?: string;
+  public_whatsapp_phone?: string;
+  public_website_label?: string;
+  office_address?: string;
 }
 
 export interface Customer {

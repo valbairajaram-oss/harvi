@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { pool } from '../db.js';
 import { authenticate, AuthRequest, isAdminOrSuper } from '../middleware/auth.js';
 import { normalizeMobile } from '../utils/customerAccess.js';
+import { DEFAULT_PUBLIC_CONTACT, ensurePublicContactColumns } from './settings.js';
 
 const router = Router();
 router.use(authenticate);
@@ -125,7 +126,17 @@ router.post('/whatsapp-link', async (req, res) => {
     message = `${message}\n\n📌 ${pending_summary}`;
   }
 
-  message = `${message.trim()}\n\nPowered by:\nhttps://navjivaninfotech.vercel.app/`;
+  await ensurePublicContactColumns();
+  const [contactRows] = await pool.query<any[]>(
+    `SELECT public_contact_name, public_whatsapp_phone, public_website_label
+     FROM app_settings WHERE id = 'default' LIMIT 1`
+  );
+  const c = contactRows[0] || {};
+  const websiteLabel = c.public_website_label || DEFAULT_PUBLIC_CONTACT.public_website_label;
+  const contactName = c.public_contact_name || DEFAULT_PUBLIC_CONTACT.public_contact_name;
+  const contactPhone = c.public_whatsapp_phone || DEFAULT_PUBLIC_CONTACT.public_whatsapp_phone;
+
+  message = `${message.trim()}\n\nContact by: ${websiteLabel}\n${contactName} : ${contactPhone}\n\nPowered by:\nhttps://navjivaninfotech.vercel.app/`;
 
   const whatsappUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
   res.json({ message, whatsappUrl });

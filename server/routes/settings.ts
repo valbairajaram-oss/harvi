@@ -3,9 +3,58 @@ import { pool } from '../db.js';
 import { authenticate, AuthRequest, isAdminOrSuper } from '../middleware/auth.js';
 
 const router = Router();
+
+export const DEFAULT_PUBLIC_CONTACT = {
+  public_contact_name: 'Rajesh bhai LIC',
+  public_whatsapp_phone: '9925630556',
+  public_website_label: 'harvi.com',
+  office_address: 'RV Financial & Digital Services, Main Road, Gujarat',
+};
+
+let contactColumnsEnsured = false;
+
+export async function ensurePublicContactColumns() {
+  if (contactColumnsEnsured) return;
+  const colsToAdd: [string, string][] = [
+    ['public_contact_name', `VARCHAR(120) NOT NULL DEFAULT '${DEFAULT_PUBLIC_CONTACT.public_contact_name}'`],
+    ['public_whatsapp_phone', `VARCHAR(20) NOT NULL DEFAULT '${DEFAULT_PUBLIC_CONTACT.public_whatsapp_phone}'`],
+    ['public_website_label', `VARCHAR(120) NOT NULL DEFAULT '${DEFAULT_PUBLIC_CONTACT.public_website_label}'`],
+    ['office_address', `VARCHAR(255) NOT NULL DEFAULT '${DEFAULT_PUBLIC_CONTACT.office_address}'`],
+  ];
+
+  for (const [colName, colDef] of colsToAdd) {
+    try {
+      await pool.query(`ALTER TABLE app_settings ADD COLUMN ${colName} ${colDef}`);
+    } catch {
+      // Column already exists
+    }
+  }
+  contactColumnsEnsured = true;
+}
+
+// Public endpoint (no auth required) for PublicWebsite & WhatsApp footer
+router.get('/public', async (_req, res) => {
+  await ensurePublicContactColumns();
+  const [rows] = await pool.query<any[]>(
+    `SELECT public_contact_name, public_whatsapp_phone, public_website_label, office_address
+     FROM app_settings WHERE id = 'default' LIMIT 1`
+  );
+  const row = rows[0] || {};
+  res.json({
+    contact: {
+      public_contact_name: row.public_contact_name || DEFAULT_PUBLIC_CONTACT.public_contact_name,
+      public_whatsapp_phone:
+        row.public_whatsapp_phone || DEFAULT_PUBLIC_CONTACT.public_whatsapp_phone,
+      public_website_label: row.public_website_label || DEFAULT_PUBLIC_CONTACT.public_website_label,
+      office_address: row.office_address || DEFAULT_PUBLIC_CONTACT.office_address,
+    },
+  });
+});
+
 router.use(authenticate);
 
 router.get('/', async (_req, res) => {
+  await ensurePublicContactColumns();
   const [rows] = await pool.query<any[]>(`SELECT * FROM app_settings WHERE id = 'default' LIMIT 1`);
   if (rows.length === 0) {
     res.json({
@@ -17,14 +66,21 @@ router.get('/', async (_req, res) => {
         due_alert_days_sip: 5,
         default_language: 'gu',
         alarm_tone: 'chime',
+        ...DEFAULT_PUBLIC_CONTACT,
       },
     });
     return;
   }
-  res.json({ settings: rows[0] });
+  res.json({
+    settings: {
+      ...DEFAULT_PUBLIC_CONTACT,
+      ...rows[0],
+    },
+  });
 });
 
 router.put('/', async (req: AuthRequest, res) => {
+  await ensurePublicContactColumns();
   const canEdit = isAdminOrSuper(req.user) || Boolean(req.user?.permissions?.can_edit_settings);
   if (!canEdit) {
     res.status(403).json({ error: 'Only Main Admin or permitted users can edit settings' });
@@ -38,6 +94,10 @@ router.put('/', async (req: AuthRequest, res) => {
     due_alert_days_sip,
     default_language,
     alarm_tone,
+    public_contact_name,
+    public_whatsapp_phone,
+    public_website_label,
+    office_address,
   } = req.body;
 
   const clampDays = (v: unknown, fallback: number) => {
@@ -66,8 +126,29 @@ router.put('/', async (req: AuthRequest, res) => {
     ]
   );
 
+  // Only Super Admin can update Public Contact & WhatsApp Footer settings
+  if (req.user?.role === 'super_admin') {
+    const cleanStr = (v: unknown, fallback: string) =>
+      typeof v === 'string' && v.trim() ? v.trim() : fallback;
+
+    await pool.query(
+      `UPDATE app_settings
+       SET public_contact_name = ?,
+           public_whatsapp_phone = ?,
+           public_website_label = ?,
+           office_address = ?
+       WHERE id = 'default'`,
+      [
+        cleanStr(public_contact_name, DEFAULT_PUBLIC_CONTACT.public_contact_name),
+        cleanStr(public_whatsapp_phone, DEFAULT_PUBLIC_CONTACT.public_whatsapp_phone),
+        cleanStr(public_website_label, DEFAULT_PUBLIC_CONTACT.public_website_label),
+        cleanStr(office_address, DEFAULT_PUBLIC_CONTACT.office_address),
+      ]
+    );
+  }
+
   const [updated] = await pool.query<any[]>(`SELECT * FROM app_settings WHERE id = 'default' LIMIT 1`);
-  res.json({ settings: updated[0] });
+  res.json({ settings: { ...DEFAULT_PUBLIC_CONTACT, ...updated[0] } });
 });
 
 export default router;

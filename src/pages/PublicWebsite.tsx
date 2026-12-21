@@ -18,17 +18,19 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
+import { fetchPublicContactSettings } from '../api/settings';
 import {
   listWebProducts,
   WEB_PRODUCT_CATEGORIES,
   type WebProduct,
 } from '../api/webProducts';
-import { appendWhatsAppFooter, NAVJIVAN_URL } from '../utils/whatsapp';
-
-// Configurable public contact details for RV
-const RV_PHONE_DISPLAY = '+91 98765 43210';
-const RV_WHATSAPP_NUMBER = '919876543210';
-const RV_OFFICE_ADDRESS = 'RV Financial & Digital Services, Main Road, Gujarat';
+import {
+  appendWhatsAppFooter,
+  DEFAULT_PUBLIC_CONTACT,
+  NAVJIVAN_URL,
+  setCachedPublicContact,
+  type PublicContactInfo,
+} from '../utils/whatsapp';
 
 type CalcTab = 'sip' | 'child' | 'retirement';
 
@@ -88,6 +90,7 @@ function calcRequiredMonthlySIP(targetAmount: number, annualRatePct: number, yea
 export function PublicWebsite() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [products, setProducts] = useState<WebProduct[]>([]);
+  const [contactInfo, setContactInfo] = useState<PublicContactInfo>(DEFAULT_PUBLIC_CONTACT);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeProduct, setActiveProduct] = useState<WebProduct | null>(null);
 
@@ -124,6 +127,14 @@ export function PublicWebsite() {
       .catch(() => {
         setProducts([]);
       });
+    fetchPublicContactSettings()
+      .then((res) => {
+        if (res?.contact) {
+          setContactInfo(res.contact);
+          setCachedPublicContact(res.contact);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -178,9 +189,11 @@ export function PublicWebsite() {
   }, [currentAge, retireAge, monthlyExpense, retireInflation, retireReturn]);
 
   const openWhatsAppDirect = (text: string) => {
-    const full = appendWhatsAppFooter(text);
+    const full = appendWhatsAppFooter(text, contactInfo);
+    const digits = contactInfo.public_whatsapp_phone.replace(/\D/g, '');
+    const waNumber = digits.length === 10 ? `91${digits}` : digits || '919925630556';
     window.open(
-      `https://wa.me/${RV_WHATSAPP_NUMBER}?text=${encodeURIComponent(full)}`,
+      `https://wa.me/${waNumber}?text=${encodeURIComponent(full)}`,
       '_blank',
       'noopener,noreferrer'
     );
@@ -972,11 +985,13 @@ export function PublicWebsite() {
                 <div className="space-y-2.5 pt-2 text-sm text-[#0B2341]">
                   <div className="flex items-center gap-2.5">
                     <Phone className="w-4 h-4 text-[#B8923A]" />
-                    <span className="font-semibold">{RV_PHONE_DISPLAY}</span>
+                    <span className="font-semibold">
+                      {contactInfo.public_contact_name} : {contactInfo.public_whatsapp_phone}
+                    </span>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#B8923A] shrink-0 mt-1" />
-                    <span>{RV_OFFICE_ADDRESS}</span>
+                    <span>{contactInfo.office_address}</span>
                   </div>
                 </div>
               </div>
@@ -1081,11 +1096,16 @@ export function PublicWebsite() {
             <div className="font-bold text-[#E5C76B]">ઓફિસ સરનામું & સંપર્ક</div>
             <div className="flex items-start gap-2 text-xs">
               <MapPin className="w-4 h-4 text-[#E5C76B] shrink-0 mt-0.5" />
-              <span>{RV_OFFICE_ADDRESS}</span>
+              <span>{contactInfo.office_address}</span>
             </div>
             <div className="flex items-center gap-2 text-xs">
               <Phone className="w-4 h-4 text-[#E5C76B]" />
-              <span>{RV_PHONE_DISPLAY}</span>
+              <span>
+                {contactInfo.public_contact_name} : {contactInfo.public_whatsapp_phone}
+              </span>
+            </div>
+            <div className="text-xs text-[#E5C76B]">
+              Contact by: {contactInfo.public_website_label}
             </div>
           </div>
 

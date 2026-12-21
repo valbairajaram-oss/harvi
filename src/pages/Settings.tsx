@@ -5,6 +5,7 @@ import { listTemplates, updateTemplate } from '../api/templates';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
 import { playSingleTone } from '../utils/alarmAudio';
+import { DEFAULT_PUBLIC_CONTACT, setCachedPublicContact } from '../utils/whatsapp';
 import type { AppSettings, MessageTemplate } from '../types/domain';
 
 export function SettingsPage({
@@ -20,6 +21,7 @@ export function SettingsPage({
     user?.role === 'super_admin' ||
     user?.role === 'admin' ||
     Boolean(user?.permissions?.can_edit_settings);
+  const isSuperAdmin = user?.role === 'super_admin';
 
   const [form, setForm] = useState<AppSettings>({
     id: 'default',
@@ -29,6 +31,7 @@ export function SettingsPage({
     due_alert_days_sip: 5,
     default_language: lang,
     alarm_tone: 'chime',
+    ...DEFAULT_PUBLIC_CONTACT,
   });
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [saving, setSaving] = useState(false);
@@ -54,6 +57,7 @@ export function SettingsPage({
     try {
       const res = await updateSettings(form);
       onUpdated(res.settings);
+      setCachedPublicContact(res.settings);
       setLang(res.settings.default_language);
       setMessage(t('settingsSaved'));
     } catch (err: any) {
@@ -198,6 +202,75 @@ export function SettingsPage({
             </div>
           </div>
 
+          {isSuperAdmin && (
+            <div className="pt-4 border-t border-[#E5DEC9] space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#0B2341]">
+                  Public Website & WhatsApp Contact Footer (Super Admin Only)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  આ વિગતો બધા WhatsApp મેસેજ અને મુખ્ય વેબસાઇટ ફૂટરમાં દેખાશે.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Contact By Website Label
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_website_label || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_website_label: e.target.value })
+                    }
+                    placeholder="harvi.com"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Contact Name (WhatsApp Footer)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_contact_name || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_contact_name: e.target.value })
+                    }
+                    placeholder="Rajesh bhai LIC"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    WhatsApp / Phone Number (10 digits)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_whatsapp_phone || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_whatsapp_phone: e.target.value })
+                    }
+                    placeholder="9925630556"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Office Address (Website Footer)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.office_address || ''}
+                    onChange={(e) => setForm({ ...form, office_address: e.target.value })}
+                    placeholder="RV Financial & Digital Services, Main Road, Gujarat"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {canEdit && (
             <button
               type="submit"
@@ -254,7 +327,76 @@ export function SettingsPage({
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs"
                 />
               )}
-              {canEdit && (
+              {isSuperAdmin && (
+            <div className="pt-4 border-t border-[#E5DEC9] space-y-3">
+              <div>
+                <h3 className="text-sm font-bold text-[#0B2341]">
+                  Public Website & WhatsApp Contact Footer (Super Admin Only)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  આ વિગતો બધા WhatsApp મેસેજ અને મુખ્ય વેબસાઇટ ફૂટરમાં દેખાશે.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Contact By Website Label
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_website_label || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_website_label: e.target.value })
+                    }
+                    placeholder="harvi.com"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Contact Name (WhatsApp Footer)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_contact_name || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_contact_name: e.target.value })
+                    }
+                    placeholder="Rajesh bhai LIC"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    WhatsApp / Phone Number (10 digits)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_whatsapp_phone || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_whatsapp_phone: e.target.value })
+                    }
+                    placeholder="9925630556"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Office Address (Website Footer)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.office_address || ''}
+                    onChange={(e) => setForm({ ...form, office_address: e.target.value })}
+                    placeholder="RV Financial & Digital Services, Main Road, Gujarat"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {canEdit && (
                 <button
                   type="button"
                   onClick={() => handleTemplateSave(tpl)}
