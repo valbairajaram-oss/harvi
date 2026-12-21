@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Edit3, Plus, Trash2, X } from 'lucide-react';
 import {
   createWebProduct,
+  DEFAULT_PRODUCT_IMAGES,
   deleteWebProduct,
   listWebProducts,
   updateWebProduct,
@@ -20,6 +21,7 @@ export function WebProductsAdminPage() {
   const [shortDescription, setShortDescription] = useState('');
   const [fullDetails, setFullDetails] = useState('');
   const [benefitsText, setBenefitsText] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [badge, setBadge] = useState('');
   const [sortOrder, setSortOrder] = useState(0);
   const [isActive, setIsActive] = useState(true);
@@ -46,6 +48,7 @@ export function WebProductsAdminPage() {
     setShortDescription('');
     setFullDetails('');
     setBenefitsText('');
+    setImageUrl(DEFAULT_PRODUCT_IMAGES[WEB_PRODUCT_CATEGORIES[0]] || '');
     setBadge('');
     setSortOrder(products.length + 1);
     setIsActive(true);
@@ -59,6 +62,7 @@ export function WebProductsAdminPage() {
     setShortDescription(p.short_description);
     setFullDetails(p.full_details);
     setBenefitsText((p.benefits || []).join('\n'));
+    setImageUrl(p.image_url || DEFAULT_PRODUCT_IMAGES[p.category] || '');
     setBadge(p.badge || '');
     setSortOrder(p.sort_order || 0);
     setIsActive(p.is_active);
@@ -80,6 +84,7 @@ export function WebProductsAdminPage() {
         short_description: shortDescription.trim(),
         full_details: fullDetails.trim() || shortDescription.trim(),
         benefits,
+        image_url: imageUrl.trim() || DEFAULT_PRODUCT_IMAGES[category] || null,
         badge: badge.trim() || null,
         is_active: isActive,
         sort_order: Number(sortOrder) || 0,
@@ -135,6 +140,11 @@ export function WebProductsAdminPage() {
               }`}
             >
               <div className="space-y-2">
+                <img
+                  src={p.image_url || DEFAULT_PRODUCT_IMAGES[p.category] || '/products/lic.jpg'}
+                  alt={p.title}
+                  className="w-full h-32 object-cover rounded-xl border border-[#E5DEC9]"
+                />
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FAF7F0] text-[#0B2341] border border-[#E5DEC9]">
                     {p.category}
@@ -257,6 +267,17 @@ export function WebProductsAdminPage() {
                   value={benefitsText}
                   onChange={(e) => setBenefitsText(e.target.value)}
                   placeholder={'ફાયદો 1\nફાયદો 2\nફાયદો 3'}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1">પ્રોડક્ટ ઇમેજ URL</label>
+                <input
+                  type="text"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="/products/lic.jpg"
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                 />
               </div>

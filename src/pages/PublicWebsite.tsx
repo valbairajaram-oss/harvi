@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { fetchPublicContactSettings } from '../api/settings';
 import {
+  DEFAULT_PRODUCT_IMAGES,
   listWebProducts,
   WEB_PRODUCT_CATEGORIES,
   type WebProduct,
@@ -349,6 +350,15 @@ export function PublicWebsite() {
           </button>
 
           <div className="bg-white rounded-3xl border border-[#E5DEC9] shadow-lg overflow-hidden">
+            <img
+              src={
+                activeProduct.image_url ||
+                DEFAULT_PRODUCT_IMAGES[activeProduct.category] ||
+                '/products/lic.jpg'
+              }
+              alt={activeProduct.title}
+              className="w-full h-56 sm:h-72 object-cover"
+            />
             <div className="bg-gradient-to-r from-[#0B2341] to-[#163A66] text-white p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#D4AF37]/20 text-[#E5C76B] border border-[#D4AF37]/40">
@@ -552,8 +562,20 @@ export function PublicWebsite() {
                 return (
                   <div
                     key={product.id}
-                    className="bg-white rounded-2xl border border-[#E5DEC9] p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                    className="bg-white rounded-2xl border border-[#E5DEC9] overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
                   >
+                    <div>
+                      <img
+                        src={
+                          product.image_url ||
+                          DEFAULT_PRODUCT_IMAGES[product.category] ||
+                          '/products/lic.jpg'
+                        }
+                        alt={product.title}
+                        className="w-full h-44 object-cover border-b border-[#E5DEC9]/70"
+                      />
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span
@@ -616,6 +638,7 @@ export function PublicWebsite() {
                         <MessageCircle className="w-3.5 h-3.5" />
                         WhatsApp
                       </button>
+                    </div>
                     </div>
                   </div>
                 );

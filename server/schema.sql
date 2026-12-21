@@ -200,6 +200,7 @@ CREATE TABLE IF NOT EXISTS web_products (
   short_description VARCHAR(500) NOT NULL,
   full_details TEXT NOT NULL,
   benefits JSON NOT NULL,
+  image_url VARCHAR(500) NULL,
   badge VARCHAR(80) NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   sort_order INT NOT NULL DEFAULT 0,

@@ -7,6 +7,7 @@ export interface WebProduct {
   short_description: string;
   full_details: string;
   benefits: string[];
+  image_url?: string | null;
   badge: string | null;
   is_active: boolean;
   sort_order: number;
@@ -19,6 +20,14 @@ export const WEB_PRODUCT_CATEGORIES = [
   'Mediclaim',
   'Web & App Development',
 ] as const;
+
+export const DEFAULT_PRODUCT_IMAGES: Record<string, string> = {
+  LIC: '/products/lic.jpg',
+  'Mutual Fund / SIP': '/products/sip.jpg',
+  'Vehicle Insurance': '/products/vehicle.jpg',
+  Mediclaim: '/products/mediclaim.jpg',
+  'Web & App Development': '/products/webapp.jpg',
+};
 
 export function listWebProducts(options?: { category?: string; all?: boolean }) {
   const params = new URLSearchParams();
@@ -40,6 +49,7 @@ export function createWebProduct(payload: {
   short_description: string;
   full_details: string;
   benefits: string[];
+  image_url?: string | null;
   badge?: string | null;
   is_active?: boolean;
   sort_order?: number;
@@ -58,6 +68,7 @@ export function updateWebProduct(
     short_description: string;
     full_details: string;
     benefits: string[];
+    image_url?: string | null;
     badge: string | null;
     is_active: boolean;
     sort_order: number;

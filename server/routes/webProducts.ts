@@ -13,6 +13,14 @@ export const WEB_PRODUCT_CATEGORIES = [
   'Web & App Development',
 ] as const;
 
+export const DEFAULT_PRODUCT_IMAGES: Record<string, string> = {
+  LIC: '/products/lic.jpg',
+  'Mutual Fund / SIP': '/products/sip.jpg',
+  'Vehicle Insurance': '/products/vehicle.jpg',
+  Mediclaim: '/products/mediclaim.jpg',
+  'Web & App Development': '/products/webapp.jpg',
+};
+
 let tableEnsured = false;
 
 export async function ensureWebProductsTableAndSeed() {
@@ -25,6 +33,7 @@ export async function ensureWebProductsTableAndSeed() {
       short_description VARCHAR(500) NOT NULL,
       full_details TEXT NOT NULL,
       benefits JSON NOT NULL,
+      image_url VARCHAR(500) NULL,
       badge VARCHAR(80) NULL,
       is_active BOOLEAN NOT NULL DEFAULT TRUE,
       sort_order INT NOT NULL DEFAULT 0,
@@ -33,6 +42,19 @@ export async function ensureWebProductsTableAndSeed() {
       INDEX idx_web_products_cat (category, is_active, sort_order)
     )
   `);
+
+  try {
+    await pool.query(`ALTER TABLE web_products ADD COLUMN image_url VARCHAR(500) NULL`);
+  } catch {
+    // Column already exists
+  }
+
+  for (const [cat, imgPath] of Object.entries(DEFAULT_PRODUCT_IMAGES)) {
+    await pool.query(
+      `UPDATE web_products SET image_url = ? WHERE category = ? AND (image_url IS NULL OR image_url = '')`,
+      [imgPath, cat]
+    );
+  }
 
   const [rows] = await pool.query<any[]>(`SELECT id FROM web_products LIMIT 1`);
   if (rows.length === 0) {
@@ -116,8 +138,8 @@ export async function ensureWebProductsTableAndSeed() {
 
     for (const item of defaults) {
       await pool.query(
-        `INSERT INTO web_products (id, category, title, short_description, full_details, benefits, badge, is_active, sort_order)
-         VALUES (?, ?, ?, ?, ?, ?, ?, TRUE, ?)`,
+        `INSERT INTO web_products (id, category, title, short_description, full_details, benefits, image_url, badge, is_active, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)`,
         [
           crypto.randomUUID(),
           item.category,
@@ -125,6 +147,7 @@ export async function ensureWebProductsTableAndSeed() {
           item.short_description,
           item.full_details,
           JSON.stringify(item.benefits),
+          DEFAULT_PRODUCT_IMAGES[item.category] || null,
           item.badge,
           item.sort_order,
         ]
@@ -199,8 +222,17 @@ router.get('/:id', async (req, res) => {
 // Admin: Create product
 router.post('/', authenticate, requireAdmin, async (req: AuthRequest, res) => {
   await ensureWebProductsTableAndSeed();
-  const { category, title, short_description, full_details, benefits, badge, is_active, sort_order } =
-    req.body;
+  const {
+    category,
+    title,
+    short_description,
+    full_details,
+    benefits,
+    image_url,
+    badge,
+    is_active,
+    sort_order,
+  } = req.body;
 
   if (!category || !title?.trim() || !short_description?.trim()) {
     res.status(400).json({ error: 'Category, title, and short description are required' });
@@ -208,6 +240,11 @@ router.post('/', authenticate, requireAdmin, async (req: AuthRequest, res) => {
   }
 
   const id = crypto.randomUUID();
+  const cleanCat = String(category).trim();
+  const resolvedImage =
+    typeof image_url === 'string' && image_url.trim()
+      ? image_url.trim()
+      : DEFAULT_PRODUCT_IMAGES[cleanCat] || null;
   const benefitList = Array.isArray(benefits)
     ? benefits.map((b) => String(b).trim()).filter(Boolean)
     : typeof benefits === 'string'
@@ -218,15 +255,16 @@ router.post('/', authenticate, requireAdmin, async (req: AuthRequest, res) => {
       : [];
 
   await pool.query(
-    `INSERT INTO web_products (id, category, title, short_description, full_details, benefits, badge, is_active, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO web_products (id, category, title, short_description, full_details, benefits, image_url, badge, is_active, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
-      String(category).trim(),
+      cleanCat,
       title.trim(),
       short_description.trim(),
       (full_details || short_description).trim(),
       JSON.stringify(benefitList),
+      resolvedImage,
       badge ? String(badge).trim() : null,
       is_active !== false,
       Number.isFinite(Number(sort_order)) ? Number(sort_order) : 0,
@@ -240,8 +278,17 @@ router.post('/', authenticate, requireAdmin, async (req: AuthRequest, res) => {
 // Admin: Update product
 router.put('/:id', authenticate, requireAdmin, async (req: AuthRequest, res) => {
   await ensureWebProductsTableAndSeed();
-  const { category, title, short_description, full_details, benefits, badge, is_active, sort_order } =
-    req.body;
+  const {
+    category,
+    title,
+    short_description,
+    full_details,
+    benefits,
+    image_url,
+    badge,
+    is_active,
+    sort_order,
+  } = req.body;
 
   const [existing] = await pool.query<any[]>(`SELECT * FROM web_products WHERE id = ? LIMIT 1`, [
     req.params.id,
@@ -250,6 +297,14 @@ router.put('/:id', authenticate, requireAdmin, async (req: AuthRequest, res) => 
     res.status(404).json({ error: 'Product not found' });
     return;
   }
+
+  const nextCategory = category ? String(category).trim() : existing[0].category;
+  const nextImage =
+    image_url !== undefined
+      ? typeof image_url === 'string' && image_url.trim()
+        ? image_url.trim()
+        : DEFAULT_PRODUCT_IMAGES[nextCategory] || null
+      : existing[0].image_url;
 
   const benefitList = Array.isArray(benefits)
     ? benefits.map((b) => String(b).trim()).filter(Boolean)
@@ -262,14 +317,15 @@ router.put('/:id', authenticate, requireAdmin, async (req: AuthRequest, res) => 
 
   await pool.query(
     `UPDATE web_products
-     SET category = ?, title = ?, short_description = ?, full_details = ?, benefits = ?, badge = ?, is_active = ?, sort_order = ?
+     SET category = ?, title = ?, short_description = ?, full_details = ?, benefits = ?, image_url = ?, badge = ?, is_active = ?, sort_order = ?
      WHERE id = ?`,
     [
-      category ? String(category).trim() : existing[0].category,
+      nextCategory,
       title ? title.trim() : existing[0].title,
       short_description ? short_description.trim() : existing[0].short_description,
       full_details !== undefined ? String(full_details).trim() : existing[0].full_details,
       JSON.stringify(benefitList),
+      nextImage,
       badge !== undefined ? (badge ? String(badge).trim() : null) : existing[0].badge,
       is_active !== undefined ? Boolean(is_active) : Boolean(existing[0].is_active),
       sort_order !== undefined && Number.isFinite(Number(sort_order))
