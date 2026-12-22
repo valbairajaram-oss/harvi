@@ -243,7 +243,7 @@ export function SettingsPage({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#0B2341] mb-1">
-                    WhatsApp / Phone Number (10 digits)
+                    WhatsApp / Mobile 1 (10 digits)
                   </label>
                   <input
                     type="text"
@@ -257,16 +257,69 @@ export function SettingsPage({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Mobile 2 (10 digits)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_whatsapp_phone_2 || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_whatsapp_phone_2: e.target.value })
+                    }
+                    placeholder="7990965976"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
                     Office Address (Website Footer)
                   </label>
                   <input
                     type="text"
                     value={form.office_address || ''}
                     onChange={(e) => setForm({ ...form, office_address: e.target.value })}
-                    placeholder="RV Financial & Digital Services, Main Road, Gujarat"
+                    placeholder="મધુસુદન કોમ્પ્લેક્ષ, શોપ નં. ૨૦૯, બીજો માળ, જકાતનાકા પાસે, રડાર રોડ, ગોકુલનગર, જામનગર."
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                   />
                 </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Google Map Location Link (Go to Location)
+                  </label>
+                  <input
+                    type="url"
+                    value={form.office_map_url || ''}
+                    onChange={(e) => setForm({ ...form, office_map_url: e.target.value })}
+                    placeholder="https://www.google.com/maps/search/?api=1&query=..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#FAF7F0] border border-[#D4AF37]/40 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold text-[#0B2341]">
+                    Web & App Development Category (Website Visibility)
+                  </div>
+                  <div className="text-[11px] text-slate-600">
+                    ON રાખશો તો વેબસાઇટ પર Web & App Development કેટેગરી અને પ્રોડક્ટ્સ દેખાશે, OFF કરશો તો Hide થઈ જશે.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      show_web_app_category: !(form.show_web_app_category ?? true),
+                    })
+                  }
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
+                    form.show_web_app_category ?? true
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-300 text-slate-700'
+                  }`}
+                >
+                  {form.show_web_app_category ?? true ? 'ON' : 'OFF'}
+                </button>
               </div>
             </div>
           )}
@@ -368,7 +421,7 @@ export function SettingsPage({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#0B2341] mb-1">
-                    WhatsApp / Phone Number (10 digits)
+                    WhatsApp / Mobile 1 (10 digits)
                   </label>
                   <input
                     type="text"
@@ -382,16 +435,69 @@ export function SettingsPage({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Mobile 2 (10 digits)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.public_whatsapp_phone_2 || ''}
+                    onChange={(e) =>
+                      setForm({ ...form, public_whatsapp_phone_2: e.target.value })
+                    }
+                    placeholder="7990965976"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
                     Office Address (Website Footer)
                   </label>
                   <input
                     type="text"
                     value={form.office_address || ''}
                     onChange={(e) => setForm({ ...form, office_address: e.target.value })}
-                    placeholder="RV Financial & Digital Services, Main Road, Gujarat"
+                    placeholder="મધુસુદન કોમ્પ્લેક્ષ, શોપ નં. ૨૦૯, બીજો માળ, જકાતનાકા પાસે, રડાર રોડ, ગોકુલનગર, જામનગર."
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
                   />
                 </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-[#0B2341] mb-1">
+                    Google Map Location Link (Go to Location)
+                  </label>
+                  <input
+                    type="url"
+                    value={form.office_map_url || ''}
+                    onChange={(e) => setForm({ ...form, office_map_url: e.target.value })}
+                    placeholder="https://www.google.com/maps/search/?api=1&query=..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#FAF7F0] border border-[#D4AF37]/40 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold text-[#0B2341]">
+                    Web & App Development Category (Website Visibility)
+                  </div>
+                  <div className="text-[11px] text-slate-600">
+                    ON રાખશો તો વેબસાઇટ પર Web & App Development કેટેગરી અને પ્રોડક્ટ્સ દેખાશે, OFF કરશો તો Hide થઈ જશે.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      show_web_app_category: !(form.show_web_app_category ?? true),
+                    })
+                  }
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer shrink-0 ${
+                    form.show_web_app_category ?? true
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-300 text-slate-700'
+                  }`}
+                >
+                  {form.show_web_app_category ?? true ? 'ON' : 'OFF'}
+                </button>
               </div>
             </div>
           )}

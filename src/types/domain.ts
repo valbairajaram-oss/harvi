@@ -49,8 +49,11 @@ export interface AppSettings {
   alarm_tone: string;
   public_contact_name?: string;
   public_whatsapp_phone?: string;
+  public_whatsapp_phone_2?: string;
   public_website_label?: string;
   office_address?: string;
+  office_map_url?: string;
+  show_web_app_category?: boolean;
 }
 
 export interface Customer {

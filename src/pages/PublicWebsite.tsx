@@ -135,13 +135,31 @@ export function PublicWebsite() {
           setCachedPublicContact(res.contact);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
+  const showWebApp = contactInfo.show_web_app_category !== false;
+
+  const visibleCategories = useMemo(
+    () =>
+      WEB_PRODUCT_CATEGORIES.filter(
+        (cat) => showWebApp || cat !== 'Web & App Development'
+      ),
+    [showWebApp]
+  );
+
+  const visibleProducts = useMemo(
+    () =>
+      products.filter(
+        (p) => showWebApp || p.category !== 'Web & App Development'
+      ),
+    [products, showWebApp]
+  );
+
   const filteredProducts = useMemo(() => {
-    if (selectedCategory === 'All') return products;
-    return products.filter((p) => p.category === selectedCategory);
-  }, [products, selectedCategory]);
+    if (selectedCategory === 'All') return visibleProducts;
+    return visibleProducts.filter((p) => p.category === selectedCategory);
+  }, [visibleProducts, selectedCategory]);
 
   // SIP Calculation
   const sipStats = useMemo(() => {
@@ -208,9 +226,8 @@ export function PublicWebsite() {
       setFormError('કૃપા કરીને તમારું નામ અને 10 અંકનો ફોન નંબર દાખલ કરો.');
       return;
     }
-    const msg = `નમસ્તે RV ટીમ,\n\n📌 નવી ઇન્ક્વાયરી:\n• નામ: ${leadName.trim()}\n• ફોન નંબર: ${leadPhone.trim()}\n• જરૂરિયાત: ${leadService}${
-      leadMessage.trim() ? `\n• મેસેજ: ${leadMessage.trim()}` : ''
-    }`;
+    const msg = `નમસ્તે RV ટીમ,\n\n📌 નવી ઇન્ક્વાયરી:\n• નામ: ${leadName.trim()}\n• ફોન નંબર: ${leadPhone.trim()}\n• જરૂરિયાત: ${leadService}${leadMessage.trim() ? `\n• મેસેજ: ${leadMessage.trim()}` : ''
+      }`;
     openWhatsAppDirect(msg);
   };
 
@@ -237,18 +254,18 @@ export function PublicWebsite() {
           >
             <img
               src="/logo.jpg"
-              alt="RV Logo"
+              alt="HARVI Logo"
               className="w-10 h-10 rounded-xl object-cover border-2 border-[#D4AF37]"
             />
             <div>
               <div className="font-bold text-lg tracking-wide leading-tight flex items-center gap-1.5">
-                <span>RV</span>
+                <span>HARVI</span>
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#E5C76B] border border-[#D4AF37]/40">
-                  Financial & Digital
+                  Investment & Insurance
                 </span>
               </div>
               <div className="text-[11px] text-slate-300">
-                વીમો • રોકાણ • વેબ & એપ સોલ્યુશન
+                હારવી ઈન્વેસ્ટમેન્ટ એન્ડ ઈન્સ્યોરન્સ • જામનગર
               </div>
             </div>
           </button>
@@ -474,7 +491,7 @@ export function PublicWebsite() {
                       className="w-14 h-14 rounded-2xl object-cover border-2 border-[#D4AF37]"
                     />
                     <div>
-                      <div className="text-lg font-bold text-white">RV Consultancy</div>
+                      <div className="text-lg font-bold text-white">HARVI</div>
                       <div className="text-xs text-[#E5C76B]">
                         Insurance • Mutual Funds • Digital
                       </div>
@@ -522,15 +539,14 @@ export function PublicWebsite() {
               <button
                 type="button"
                 onClick={() => setSelectedCategory('All')}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                  selectedCategory === 'All'
-                    ? 'bg-[#0B2341] text-white border-[#0B2341]'
-                    : 'bg-white text-[#0B2341] border-[#E5DEC9] hover:border-[#B8923A]'
-                }`}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${selectedCategory === 'All'
+                  ? 'bg-[#0B2341] text-white border-[#0B2341]'
+                  : 'bg-white text-[#0B2341] border-[#E5DEC9] hover:border-[#B8923A]'
+                  }`}
               >
-                બધી સેવાઓ ({products.length})
+                બધી સેવાઓ ({visibleProducts.length})
               </button>
-              {WEB_PRODUCT_CATEGORIES.map((cat) => {
+              {visibleCategories.map((cat) => {
                 const meta = CATEGORY_META[cat];
                 const active = selectedCategory === cat;
                 return (
@@ -538,11 +554,10 @@ export function PublicWebsite() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                      active
-                        ? 'bg-[#0B2341] text-white border-[#0B2341]'
-                        : 'bg-white text-[#0B2341] border-[#E5DEC9] hover:border-[#B8923A]'
-                    }`}
+                    className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${active
+                      ? 'bg-[#0B2341] text-white border-[#0B2341]'
+                      : 'bg-white text-[#0B2341] border-[#E5DEC9] hover:border-[#B8923A]'
+                      }`}
                   >
                     {meta?.label || cat}
                   </button>
@@ -576,69 +591,69 @@ export function PublicWebsite() {
                       />
                     </div>
                     <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.accent}`}
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                          {meta.label}
-                        </span>
-                        {product.badge && (
-                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF7F0] text-[#B8923A] border border-[#D4AF37]/40">
-                            {product.badge}
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.accent}`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                            {meta.label}
                           </span>
+                          {product.badge && (
+                            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF7F0] text-[#B8923A] border border-[#D4AF37]/40">
+                              {product.badge}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="text-lg font-bold text-[#0B2341] leading-snug">
+                          {product.title}
+                        </h3>
+                        <p className="text-sm text-slate-600 leading-relaxed">
+                          {product.short_description}
+                        </p>
+
+                        {product.benefits.length > 0 && (
+                          <ul className="space-y-1.5 pt-1">
+                            {product.benefits.slice(0, 3).map((b, i) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-xs text-slate-700"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                <span>{b}</span>
+                              </li>
+                            ))}
+                          </ul>
                         )}
                       </div>
 
-                      <h3 className="text-lg font-bold text-[#0B2341] leading-snug">
-                        {product.title}
-                      </h3>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {product.short_description}
-                      </p>
+                      <div className="pt-4 mt-4 border-t border-[#E5DEC9]/70 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveProduct(product);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B2341] hover:text-[#B8923A] cursor-pointer"
+                        >
+                          સંપૂર્ણ વિગત જુઓ
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
 
-                      {product.benefits.length > 0 && (
-                        <ul className="space-y-1.5 pt-1">
-                          {product.benefits.slice(0, 3).map((b, i) => (
-                            <li
-                              key={i}
-                              className="flex items-start gap-2 text-xs text-slate-700"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                              <span>{b}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-
-                    <div className="pt-4 mt-4 border-t border-[#E5DEC9]/70 flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveProduct(product);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B2341] hover:text-[#B8923A] cursor-pointer"
-                      >
-                        સંપૂર્ણ વિગત જુઓ
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openWhatsAppDirect(
-                            `નમસ્તે RV ટીમ,\nમને "${product.title}" (${product.category}) વિશે માહિતી જોઈએ છે.`
-                          )
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        WhatsApp
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openWhatsAppDirect(
+                              `નમસ્તે RV ટીમ,\nમને "${product.title}" (${product.category}) વિશે માહિતી જોઈએ છે.`
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          WhatsApp
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -666,11 +681,10 @@ export function PublicWebsite() {
                 <button
                   type="button"
                   onClick={() => setCalcTab('sip')}
-                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border transition cursor-pointer ${
-                    calcTab === 'sip'
-                      ? 'bg-[#0B2341] text-white border-[#0B2341] shadow'
-                      : 'bg-[#FAF7F0] text-[#0B2341] border-[#E5DEC9]'
-                  }`}
+                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border transition cursor-pointer ${calcTab === 'sip'
+                    ? 'bg-[#0B2341] text-white border-[#0B2341] shadow'
+                    : 'bg-[#FAF7F0] text-[#0B2341] border-[#E5DEC9]'
+                    }`}
                 >
                   <TrendingUp className="w-4 h-4 text-[#E5C76B]" />
                   SIP કેલ્ક્યુલેટર
@@ -678,11 +692,10 @@ export function PublicWebsite() {
                 <button
                   type="button"
                   onClick={() => setCalcTab('child')}
-                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border transition cursor-pointer ${
-                    calcTab === 'child'
-                      ? 'bg-[#0B2341] text-white border-[#0B2341] shadow'
-                      : 'bg-[#FAF7F0] text-[#0B2341] border-[#E5DEC9]'
-                  }`}
+                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border transition cursor-pointer ${calcTab === 'child'
+                    ? 'bg-[#0B2341] text-white border-[#0B2341] shadow'
+                    : 'bg-[#FAF7F0] text-[#0B2341] border-[#E5DEC9]'
+                    }`}
                 >
                   <GraduationCap className="w-4 h-4 text-[#E5C76B]" />
                   ચાઇલ્ડ એજ્યુકેશન & મેરેજ
@@ -690,11 +703,10 @@ export function PublicWebsite() {
                 <button
                   type="button"
                   onClick={() => setCalcTab('retirement')}
-                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border transition cursor-pointer ${
-                    calcTab === 'retirement'
-                      ? 'bg-[#0B2341] text-white border-[#0B2341] shadow'
-                      : 'bg-[#FAF7F0] text-[#0B2341] border-[#E5DEC9]'
-                  }`}
+                  className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-bold border transition cursor-pointer ${calcTab === 'retirement'
+                    ? 'bg-[#0B2341] text-white border-[#0B2341] shadow'
+                    : 'bg-[#FAF7F0] text-[#0B2341] border-[#E5DEC9]'
+                    }`}
                 >
                   <PiggyBank className="w-4 h-4 text-[#E5C76B]" />
                   રિટાયરમેન્ટ પ્લાનિંગ
@@ -1006,16 +1018,42 @@ export function PublicWebsite() {
                   તમારો મેસેજ સીધો અમારા WhatsApp પર ખુલી જશે.
                 </p>
                 <div className="space-y-2.5 pt-2 text-sm text-[#0B2341]">
+                  <div className="font-bold text-[#0B2341]">
+                    {contactInfo.public_contact_name}
+                  </div>
                   <div className="flex items-center gap-2.5">
-                    <Phone className="w-4 h-4 text-[#B8923A]" />
-                    <span className="font-semibold">
-                      {contactInfo.public_contact_name} : {contactInfo.public_whatsapp_phone}
-                    </span>
+                    <Phone className="w-4 h-4 text-[#B8923A] shrink-0" />
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 font-semibold">
+                      <a
+                        href={`tel:${contactInfo.public_whatsapp_phone}`}
+                        className="hover:text-[#B8923A]"
+                      >
+                        {contactInfo.public_whatsapp_phone}
+                      </a>
+                      {contactInfo.public_whatsapp_phone_2 && (
+                        <>
+                          <span className="text-slate-400">/</span>
+                          <a
+                            href={`tel:${contactInfo.public_whatsapp_phone_2}`}
+                            className="hover:text-[#B8923A]"
+                          >
+                            {contactInfo.public_whatsapp_phone_2}
+                          </a>
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-start gap-2.5">
+                  <a
+                    href={contactInfo.office_map_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-2.5 hover:text-[#B8923A] transition"
+                  >
                     <MapPin className="w-4 h-4 text-[#B8923A] shrink-0 mt-1" />
-                    <span>{contactInfo.office_address}</span>
-                  </div>
+                    <span className="underline decoration-[#D4AF37]/60 underline-offset-2">
+                      {contactInfo.office_address}
+                    </span>
+                  </a>
                 </div>
               </div>
 
@@ -1069,7 +1107,9 @@ export function PublicWebsite() {
                       <option value="વાહન વીમો (Vehicle Insurance)">
                         વાહન વીમો (Vehicle Insurance)
                       </option>
-                      <option value="Web & App Development">Web & App Development</option>
+                      {showWebApp && (
+                        <option value="Web & App Development">Web & App Development</option>
+                      )}
                     </select>
                   </div>
                 </div>
@@ -1100,44 +1140,31 @@ export function PublicWebsite() {
 
       {/* 5. Footer */}
       <footer className="bg-[#0B2341] text-white border-t border-[#D4AF37]/30">
-        <div className="max-w-6xl mx-auto px-4 py-8 grid sm:grid-cols-3 gap-6 text-xs sm:text-sm">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
+        <div className="max-w-6xl mx-auto px-4 py-8 grid md:grid-cols-12 gap-6 text-xs sm:text-sm">
+          <div className="md:col-span-4 space-y-2.5">
+            <div className="flex items-center gap-2.5">
               <img
                 src="/logo.jpg"
-                alt="RV"
-                className="w-8 h-8 rounded-lg object-cover border border-[#D4AF37]"
+                alt="HARVI"
+                className="w-10 h-10 rounded-xl object-cover border border-[#D4AF37]"
               />
-              <span className="font-bold text-base">RV Consultancy</span>
+              <div>
+                <div className="font-bold text-base leading-tight">
+                  હારવી ઈન્વેસ્ટમેન્ટ એન્ડ ઈન્સ્યોરન્સ
+                </div>
+                <div className="text-[11px] text-[#E5C76B]">
+                  HARVI Investment & Insurance
+                </div>
+              </div>
             </div>
-            <p className="text-slate-300 text-xs">
-              LIC, Mutual Fund / SIP, Vehicle Insurance, Mediclaim & Web-App Development.
+            <p className="text-slate-300 text-xs leading-relaxed">
+              LIC, મ્યુચ્યુઅલ ફંડ (SIP / SWP / PMS), વાહન વીમો, મેડિક્લેમ, ચાઇલ્ડ એજ્યુકેશન,
+              રિટાયરમેન્ટ પ્લાનિંગ{showWebApp ? ' અને Web & App Development' : ''}.
             </p>
-          </div>
-
-          <div className="space-y-1.5 text-slate-200">
-            <div className="font-bold text-[#E5C76B]">ઓફિસ સરનામું & સંપર્ક</div>
-            <div className="flex items-start gap-2 text-xs">
-              <MapPin className="w-4 h-4 text-[#E5C76B] shrink-0 mt-0.5" />
-              <span>{contactInfo.office_address}</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs">
-              <Phone className="w-4 h-4 text-[#E5C76B]" />
-              <span>
-                {contactInfo.public_contact_name} : {contactInfo.public_whatsapp_phone}
-              </span>
-            </div>
-            <div className="text-xs text-[#E5C76B]">
-              Contact by: {contactInfo.public_website_label}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="font-bold text-[#E5C76B]">ઝડપી સંપર્ક</div>
             <button
               type="button"
               onClick={() =>
-                openWhatsAppDirect('નમસ્તે RV ટીમ, મને તમારી સેવાઓ વિશે માહિતી જોઈએ છે.')
+                openWhatsAppDirect('નમસ્તે HARVI ટીમ, મને તમારી સેવાઓ વિશે માહિતી જોઈએ છે.')
               }
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
             >
@@ -1145,10 +1172,84 @@ export function PublicWebsite() {
               WhatsApp પર ચેટ કરો
             </button>
           </div>
+
+          <div className="md:col-span-4 space-y-2 text-slate-200">
+            <div className="font-bold text-[#E5C76B]">ઓફિસ સરનામું & સંપર્ક</div>
+            <div className="font-semibold text-white text-xs">
+              {contactInfo.public_contact_name}
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <Phone className="w-4 h-4 text-[#E5C76B] shrink-0" />
+              <div className="flex flex-wrap gap-x-2">
+                <a
+                  href={`tel:${contactInfo.public_whatsapp_phone}`}
+                  className="hover:text-[#E5C76B]"
+                >
+                  {contactInfo.public_whatsapp_phone}
+                </a>
+                {contactInfo.public_whatsapp_phone_2 && (
+                  <>
+                    <span>•</span>
+                    <a
+                      href={`tel:${contactInfo.public_whatsapp_phone_2}`}
+                      className="hover:text-[#E5C76B]"
+                    >
+                      {contactInfo.public_whatsapp_phone_2}
+                    </a>
+                  </>
+                )}
+              </div>
+            </div>
+            <a
+              href={contactInfo.office_map_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-2 text-xs hover:text-[#E5C76B] transition"
+            >
+              <MapPin className="w-4 h-4 text-[#E5C76B] shrink-0 mt-0.5" />
+              <span className="underline decoration-[#D4AF37]/50 underline-offset-2">
+                {contactInfo.office_address}
+              </span>
+            </a>
+            <div className="text-xs text-[#E5C76B]">
+              Contact by: {contactInfo.public_website_label}
+            </div>
+          </div>
+
+          <div className="md:col-span-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#E5C76B]">ઓફિસ લોકેશન (Map)</span>
+              <a
+                href={contactInfo.office_map_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#E5C76B] hover:underline"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                Go to Location →
+              </a>
+            </div>
+            <div className="relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 bg-white/5 h-36">
+              <iframe
+                title="HARVI Office Location Map"
+                src="https://maps.google.com/maps?q=Madhusudan%20Complex%20Jakatnaka%20Radar%20Road%20Gokulnagar%20Jamnagar%20Gujarat&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                className="w-full h-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a
+                href={contactInfo.office_map_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open HARVI Office Location in Google Maps"
+                className="absolute inset-0 bg-transparent"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="border-t border-white/10 py-3 px-4 text-center text-xs text-slate-300 flex flex-wrap items-center justify-center gap-2">
-          <span>© {new Date().getFullYear()} RV. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} HARVI Investment & Insurance. All rights reserved.</span>
           <span>•</span>
           <span>
             Powered by{' '}
