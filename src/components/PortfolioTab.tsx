@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, Edit3, History, MessageCircle, Plus, Trash2 } from 'lucide-react';
+import { Check, Edit3, History, Plus, Trash2 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { deletePortfolio, fetchPortfolioLogs } from '../api/portfolios';
 import { buildWhatsAppLink } from '../api/templates';
 import { useAuth } from '../hooks/useAuth';
@@ -182,7 +183,7 @@ export function PortfolioTab({
                       onClick={() => handleWhatsApp(p)}
                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#1FB857] text-white text-xs font-medium cursor-pointer"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" />
+                      <WhatsAppIcon className="w-3.5 h-3.5" />
                       {t('sendWhatsApp')}
                     </button>
                     <button

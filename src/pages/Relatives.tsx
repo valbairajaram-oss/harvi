@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Download,
   Edit3,
-  MessageCircle,
   Plus,
   Printer,
   RotateCcw,
@@ -20,6 +19,7 @@ import {
   updateRelative,
 } from '../api/relatives';
 import { appendWhatsAppFooter } from '../utils/whatsapp';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { downloadTapalPdf } from '../api/tapal';
 import { useI18n } from '../i18n';
 import type { RelativeItem, RelativesTotals } from '../types/domain';
@@ -313,7 +313,7 @@ export function RelativesPage() {
                     onClick={() => sendKankotriWhatsApp(r)}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#25D366] text-white text-xs font-medium cursor-pointer"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
+                    <WhatsAppIcon className="w-3.5 h-3.5" />
                     WhatsApp કંકોત્રી
                   </button>
                 )}

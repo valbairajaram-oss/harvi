@@ -10,7 +10,6 @@ import {
   HeartPulse,
   MapPin,
   Menu,
-  MessageCircle,
   Phone,
   PiggyBank,
   Shield,
@@ -19,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchPublicContactSettings } from '../api/settings';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import {
   DEFAULT_PRODUCT_IMAGES,
   listWebProducts,
@@ -300,7 +300,7 @@ export function PublicWebsite() {
               }
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold shadow cursor-pointer transition"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               Contact on WhatsApp
             </button>
           </nav>
@@ -347,7 +347,7 @@ export function PublicWebsite() {
               }
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] text-white text-sm font-semibold"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               Contact on WhatsApp
             </button>
           </div>
@@ -433,7 +433,7 @@ export function PublicWebsite() {
                   }
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm shadow-md cursor-pointer transition"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   WhatsApp પર માહિતી મેળવો
                 </button>
               </div>
@@ -474,7 +474,7 @@ export function PublicWebsite() {
                     }
                     className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm shadow-lg cursor-pointer transition"
                   >
-                    <MessageCircle className="w-5 h-5" />
+                    <WhatsAppIcon className="w-5 h-5" />
                     Contact on WhatsApp
                   </button>
                   <button
@@ -662,7 +662,7 @@ export function PublicWebsite() {
                           }
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" />
+                          <WhatsAppIcon className="w-3.5 h-3.5" />
                           WhatsApp
                         </button>
                       </div>
@@ -1141,7 +1141,7 @@ export function PublicWebsite() {
                   type="submit"
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm shadow-md cursor-pointer transition"
                 >
-                  <MessageCircle className="w-5 h-5" />
+                  <WhatsAppIcon className="w-5 h-5" />
                   WhatsApp પર મેસેજ મોકલો (Submit)
                 </button>
               </form>
@@ -1180,7 +1180,7 @@ export function PublicWebsite() {
               }
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-semibold cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4" />
               WhatsApp પર ચેટ કરો
             </button>
           </div>

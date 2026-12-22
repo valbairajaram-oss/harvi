@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Edit3,
   Heart,
-  MessageCircle,
   Phone,
   Trash2,
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { deleteCustomer, getCustomerDetail } from '../api/customers';
 import { updateVisitAction } from '../api/visits';
 import { CustomerFormModal } from '../components/CustomerFormModal';
 import { PortfolioTab } from '../components/PortfolioTab';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { VisitForm } from '../components/VisitForm';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
@@ -153,7 +153,7 @@ export function CasePaperPage({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] text-white text-xs font-medium"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
+              <WhatsAppIcon className="w-3.5 h-3.5" />
               {t('sendWhatsApp')}
             </a>
             <button

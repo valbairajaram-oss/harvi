@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Edit3,
-  MessageCircle,
   Plus,
   Sprout,
   Trash2,
@@ -18,6 +17,7 @@ import {
   updateFarmSeason,
 } from '../api/agriculture';
 import { useI18n } from '../i18n';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { appendWhatsAppFooter } from '../utils/whatsapp';
 import { formatDisplayDate, toDateInput } from '../utils/dateHelpers';
 import type { FarmEntry, FarmSeason, FarmSeasonSummary } from '../types/domain';
@@ -202,7 +202,7 @@ export function AgriculturePage() {
                   onClick={sendWhatsAppHisab}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-medium cursor-pointer"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" />
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
                   WhatsApp હિસાબ
                 </button>
               )}

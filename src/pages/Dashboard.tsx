@@ -7,7 +7,6 @@ import {
   Edit3,
   FileText,
   IndianRupee,
-  MessageCircle,
   Phone,
   Search,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import { buildWhatsAppLink } from '../api/templates';
 import { updateVisitAction } from '../api/visits';
 import { MarkPaidModal } from '../components/MarkPaidModal';
 import { PortfolioFormModal } from '../components/PortfolioFormModal';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
 import { formatDisplayDate, formatDisplayDateTime } from '../utils/dateHelpers';
@@ -266,7 +266,7 @@ export function DashboardPage({
                     }}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#25D366] text-white text-xs font-medium cursor-pointer"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
+                    <WhatsAppIcon className="w-3.5 h-3.5" />
                     Wish
                   </button>
                 </div>
@@ -401,7 +401,7 @@ export function DashboardPage({
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#25D366] text-white text-xs font-medium cursor-pointer"
                       >
-                        <MessageCircle className="w-3.5 h-3.5" />
+                        <WhatsAppIcon className="w-3.5 h-3.5" />
                         {t('sendWhatsApp')}
                       </button>
                     )}
