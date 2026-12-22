@@ -448,22 +448,28 @@ export function PublicWebsite() {
               <div className="md:col-span-7 space-y-5">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#E5C76B] text-xs font-semibold">
                   <Sparkles className="w-3.5 h-3.5" />
-                  વિશ્વાસપાત્ર નાણાકીય અને ડિજિટલ માર્ગદર્શન
+                  {showWebApp
+                    ? 'વિશ્વાસપાત્ર નાણાકીય અને ડિજિટલ માર્ગદર્શન'
+                    : 'વિશ્વાસપાત્ર વીમા અને નાણાકીય માર્ગદર્શન'}
                 </div>
                 <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
                   તમારા પરિવારની <span className="text-[#E5C76B]">સુરક્ષા</span> અને{' '}
                   <span className="text-[#E5C76B]">સમૃદ્ધિ</span> માટે સ્માર્ટ પ્લાનિંગ
                 </h1>
                 <p className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                  LIC જીવન વીમો, મ્યુચ્યુઅલ ફંડ / SIP, વાહન વીમો, મેડિક્લેમ અને બિઝનેસ માટે
-                  આધુનિક Web & App Development — બધી જ સેવાઓ એક જ વિશ્વાસપાત્ર સ્થળે.
+                  LIC જીવન વીમો, મ્યુચ્યુઅલ ફંડ / SIP, વાહન વીમો, મેડિક્લેમ
+                  {showWebApp
+                    ? ' અને બિઝનેસ માટે આધુનિક Web & App Development — બધી જ સેવાઓ એક જ વિશ્વાસપાત્ર સ્થળે.'
+                    : ' — બધી જ વીમા અને રોકાણ સેવાઓ એક જ વિશ્વાસપાત્ર સ્થળે.'}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() =>
                       openWhatsAppDirect(
-                        'નમસ્તે RV ટીમ, મને વીમા / રોકાણ અથવા Web-App સેવા વિશે માહિતી જોઈએ છે.'
+                        showWebApp
+                          ? 'નમસ્તે HARVI ટીમ, મને વીમા / રોકાણ અથવા Web-App સેવા વિશે માહિતી જોઈએ છે.'
+                          : 'નમસ્તે HARVI ટીમ, મને વીમા અને રોકાણ સેવાઓ વિશે માહિતી જોઈએ છે.'
                       )
                     }
                     className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm shadow-lg cursor-pointer transition"
@@ -487,13 +493,15 @@ export function PublicWebsite() {
                   <div className="flex items-center gap-3">
                     <img
                       src="/logo.jpg"
-                      alt="RV"
+                      alt="HARVI"
                       className="w-14 h-14 rounded-2xl object-cover border-2 border-[#D4AF37]"
                     />
                     <div>
                       <div className="text-lg font-bold text-white">HARVI</div>
                       <div className="text-xs text-[#E5C76B]">
-                        Insurance • Mutual Funds • Digital
+                        {showWebApp
+                          ? 'Insurance • Mutual Funds • Digital'
+                          : 'Investment & Insurance'}
                       </div>
                     </div>
                   </div>
@@ -511,8 +519,12 @@ export function PublicWebsite() {
                       <div className="text-slate-200 mt-0.5">કેશલેસ હેલ્થ</div>
                     </div>
                     <div className="p-3 rounded-2xl bg-white/10">
-                      <div className="font-bold text-[#E5C76B] text-base">Web & App</div>
-                      <div className="text-slate-200 mt-0.5">બિઝનેસ સોફ્ટવેર</div>
+                      <div className="font-bold text-[#E5C76B] text-base">
+                        {showWebApp ? 'Web & App' : 'Vehicle'}
+                      </div>
+                      <div className="text-slate-200 mt-0.5">
+                        {showWebApp ? 'બિઝનેસ સોફ્ટવેર' : 'વાહન વીમો'}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1072,7 +1084,7 @@ export function PublicWebsite() {
                     required
                     value={leadName}
                     onChange={(e) => setLeadName(e.target.value)}
-                    placeholder="દા.ત. રાજેશભાઈ પટેલ"
+                    placeholder="દા.ત. રાજેશભાઈ "
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#B8923A] text-sm"
                   />
                 </div>
