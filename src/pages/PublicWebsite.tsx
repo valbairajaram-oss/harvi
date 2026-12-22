@@ -673,6 +673,74 @@ export function PublicWebsite() {
             </div>
           </section>
 
+          {/* 2B. All 18 Services Directory (Card Back List) */}
+          <section className="max-w-6xl mx-auto px-4 pb-14">
+            <div className="bg-white rounded-3xl border border-[#E5DEC9] shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="text-center space-y-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#B8923A]">
+                  Complete Financial & Insurance Services
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B2341]">
+                  અમારી તમામ 18+ રોકાણ અને વીમા સેવાઓ
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  કોઈપણ સેવા પર ક્લિક કરીને સીધી WhatsApp પર માહિતી મેળવો.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                {[
+                  [
+                    'મ્યુચ્યુઅલફંડ',
+                    'SIP',
+                    'SWP',
+                    'PMS',
+                    'નેશનલ પેન્શન સીસ્ટમ',
+                    'ફીકસડ ઈન્કમ ઈન્વેસ્ટમેન્ટ',
+                    'લોન અગેઇન્સ્ટ મ્યુચ્યુઅલફંડ',
+                    'ટેક્ષ પ્લાનીંગ',
+                    'ગોલ પ્લાનીંગ',
+                  ],
+                  [
+                    'લાઇફ ઇન્સ્યોરન્સ',
+                    'હેલ્થ ઇન્સ્યોરન્સ',
+                    'જનરલ ઇન્સ્યોરન્સ',
+                    'પર્સનલ એકસીડેન્ટ ઇન્સ્યોરન્સ',
+                    'વીહીકલ ઇન્સ્યોરન્સ',
+                    'વર્કસ ગ્રુપ ઇન્સ્યોરન્સ',
+                    'ચાઇલ્ડ એજ્યુકેશન પ્લાનીંગ',
+                    'ચાઇલ્ડ મેરેજ પ્લાનીંગ',
+                    'રીટાયરમેન્ટ પ્લાન',
+                  ],
+                ].map((col, colIdx) => (
+                  <div
+                    key={colIdx}
+                    className="bg-[#FAF7F0] rounded-2xl border border-[#E5DEC9] p-4 sm:p-5 space-y-2.5"
+                  >
+                    {col.map((serviceName) => (
+                      <button
+                        key={serviceName}
+                        type="button"
+                        onClick={() =>
+                          openWhatsAppDirect(
+                            `નમસ્તે HARVI ટીમ,\nમને "${serviceName}" વિશે સંપૂર્ણ માહિતી જોઈએ છે.`
+                          )
+                        }
+                        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#0B2341] hover:text-white border border-[#E5DEC9] text-left text-sm font-bold text-[#0B2341] transition cursor-pointer group"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span className="w-2.5 h-2.5 rounded-sm bg-[#B8923A] shrink-0" />
+                          <span>{serviceName}</span>
+                        </span>
+                        <WhatsAppIcon className="w-4 h-4 text-[#25D366] group-hover:text-[#E5C76B]" />
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* 3. Interactive Financial Calculators (3 Tabs) */}
           <section id="calculators" className="bg-white border-y border-[#E5DEC9] py-14 px-4">
             <div className="max-w-5xl mx-auto space-y-8">

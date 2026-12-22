@@ -155,6 +155,114 @@ export async function ensureWebProductsTableAndSeed() {
     }
   }
 
+  // Ensure the 5 additional card-based products are present if not yet seeded
+  const additionalProducts = [
+    {
+      category: 'LIC',
+      title: 'ચાઇલ્ડ એજ્યુકેશન, મેરેજ અને રિટાયરમેન્ટ પ્લાન',
+      short_description:
+        'બાળકોના ઉચ્ચ શિક્ષણ, લગ્ન પ્રસંગ અને નિવૃત્તિ પછી નિશ્ચિત પેન્શન માટે સુરક્ષિત પ્લાનિંગ.',
+      full_details:
+        'તમારા બાળકોના ધોરણ 11-12, કોલેજ, માસ્ટર ડિગ્રી અને લગ્નના ખર્ચ માટે અગાઉથી નિશ્ચિત ફંડ તૈયાર કરો. સાથે જ રિટાયરમેન્ટ પછી આજીવન પેન્શન માટે LIC જીવન શાંતિ / ઉમંગ જેવા શ્રેષ્ઠ વિકલ્પો.',
+      benefits: [
+        'બાળકોના શિક્ષણ અને લગ્ન સમયે ગેરંટીડ રકમ',
+        'પ્રીમિયમ વેવર બેનિફિટ (PWB) ની સુરક્ષા',
+        'નિવૃત્તિ પછી આજીવન નિશ્ચિત આવક / પેન્શન',
+        'લોન અને ટેક્સ બચતનો પૂરો લાભ',
+      ],
+      badge: 'ફેમિલી પ્લાનિંગ',
+      sort_order: 6,
+    },
+    {
+      category: 'Mutual Fund / SIP',
+      title: 'SWP, PMS, નેશનલ પેન્શન (NPS) અને ફિક્સ્ડ ઇન્કમ',
+      short_description:
+        'નિયમિત માસિક આવક (SWP), પોર્ટફોલિયો મેનેજમેન્ટ (PMS), NPS અને સુરક્ષિત ફિક્સ્ડ ઇન્કમ રોકાણ.',
+      full_details:
+        'એકસાથે રોકાણ કરીને દર મહિને નિશ્ચિત આવક મેળવવા માટે SWP, મોટા રોકાણ માટે PMS, રિટાયરમેન્ટ ટેક્સ બચત માટે નેશનલ પેન્શન સિસ્ટમ (NPS) અને સ્થિર વળતર માટે ફિક્સ્ડ ઇન્કમ ઇન્વેસ્ટમેન્ટ સોલ્યુશન્સ.',
+      benefits: [
+        'SWP દ્વારા દર મહિને નિયમિત કેશફ્લો',
+        'NPS માં 80CCD(1B) હેઠળ વધારાની ₹50,000 ટેક્સ છૂટ',
+        'નિષ્ણાતો દ્વારા PMS પોર્ટફોલિયો મેનેજમેન્ટ',
+        'ઓછા જોખમ સાથે ફિક્સ્ડ ઇન્કમ વિકલ્પો',
+      ],
+      badge: 'સ્માર્ટ ઇન્વેસ્ટમેન્ટ',
+      sort_order: 7,
+    },
+    {
+      category: 'Mutual Fund / SIP',
+      title: 'ટેક્સ પ્લાનિંગ, ગોલ પ્લાનિંગ અને લોન અગેઇન્સ્ટ MF',
+      short_description:
+        'ELSS દ્વારા ટેક્સ બચત, લક્ષ્ય આધારિત ગોલ પ્લાનિંગ અને મ્યુચ્યુઅલ ફંડ પર સરળ લોન સુવિધા.',
+      full_details:
+        'તમારા મ્યુચ્યુઅલ ફંડ યુનિટ્સ વેચ્યા વગર તાત્કાલિક જરૂરિયાત માટે Loan Against Mutual Fund મેળવો. સાથે જ આવકવેરા બચત (Tax Planning) અને ઘર-કાર-વ્યવસાય માટે Goal Planning.',
+      benefits: [
+        'રોકાણ તોડ્યા વગર ઝડપી Loan Against MF',
+        'ELSS ફંડમાં સૌથી ઓછો 3 વર્ષનો લોક-ઇન પિરિયડ',
+        'દરેક નાણાકીય લક્ષ્ય માટે કસ્ટમ રોડમેપ',
+        'સંપૂર્ણ ઓનલાઈન અને પેપરલેસ પ્રક્રિયા',
+      ],
+      badge: 'ટેક્સ & લોન',
+      sort_order: 8,
+    },
+    {
+      category: 'Mediclaim',
+      title: 'પર્સનલ એક્સિડેન્ટ અને વર્કર્સ ગ્રુપ ઇન્સ્યોરન્સ',
+      short_description:
+        'અકસ્માત સામે આર્થિક સુરક્ષા કવચ અને ફેક્ટરી/ઓફિસના કર્મચારીઓ માટે વર્કર્સ ગ્રુપ વીમો.',
+      full_details:
+        'અણધાર્યા અકસ્માતમાં પરિવાર અને આવકને સુરક્ષિત રાખવા માટે Personal Accident Insurance તેમજ બિઝનેસ, દુકાન અને ઇન્ડસ્ટ્રીના સ્ટાફ માટે Workmen Compensation / Workers Group Insurance.',
+      benefits: [
+        'અકસ્માતમાં કાયમી કે આંશિક અપંગતા સામે વળતર',
+        'ખૂબ ઓછા વાર્ષિક પ્રીમિયમમાં મોટું સુરક્ષા કવચ',
+        'વ્યવસાયના કર્મચારીઓ માટે વર્કર્સ ગ્રુપ પોલિસી',
+        'ઝડપી અને સરળ ક્લેમ સેટલમેન્ટ સહાય',
+      ],
+      badge: 'બિઝનેસ & સુરક્ષા',
+      sort_order: 9,
+    },
+    {
+      category: 'Vehicle Insurance',
+      title: 'જનરલ ઇન્સ્યોરન્સ અને કોમર્શિયલ ફ્લીટ કવર',
+      short_description:
+        'દુકાન, ગોડાઉન, ફાયર પોલિસી અને ટ્રક-ટેમ્પો-જેસીબી જેવા કોમર્શિયલ વાહનોનો સંપૂર્ણ વીમો.',
+      full_details:
+        'તમારી દુકાન, ઓફિસ, ફેક્ટરી, માલસામાન માટે Fire & Burglary General Insurance તેમજ ટ્રક, ટ્રેક્ટર, પેસેન્જર અને કોમર્શિયલ વાહનો માટે શ્રેષ્ઠ રિન્યુઅલ ક્વોટ અને ક્લેમ સપોર્ટ.',
+      benefits: [
+        'દુકાન, સ્ટોક અને મશીનરી માટે ફાયર & જનરલ કવર',
+        'કોમર્શિયલ વાહનો માટે સ્પેશિયલ ડિસ્કાઉન્ટ રેટ',
+        'એક જ સ્થળે તમામ કંપનીઓના વીમાની સરખામણી',
+        'સમયસર રિન્યુઅલ અને WhatsApp પોલિસી કોપી',
+      ],
+      badge: 'જનરલ & ફ્લીટ',
+      sort_order: 10,
+    },
+  ];
+
+  for (const item of additionalProducts) {
+    const [exists] = await pool.query<any[]>(
+      `SELECT id FROM web_products WHERE title = ? LIMIT 1`,
+      [item.title]
+    );
+    if (exists.length === 0) {
+      await pool.query(
+        `INSERT INTO web_products (id, category, title, short_description, full_details, benefits, image_url, badge, is_active, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)`,
+        [
+          crypto.randomUUID(),
+          item.category,
+          item.title,
+          item.short_description,
+          item.full_details,
+          JSON.stringify(item.benefits),
+          DEFAULT_PRODUCT_IMAGES[item.category] || null,
+          item.badge,
+          item.sort_order,
+        ]
+      );
+    }
+  }
+
   tableEnsured = true;
 }
 
