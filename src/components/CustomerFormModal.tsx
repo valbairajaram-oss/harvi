@@ -22,6 +22,7 @@ export function CustomerFormModal({
   const [name, setName] = useState(initial?.name || '');
   const [mobile, setMobile] = useState(initial?.mobile || '');
   const [village, setVillage] = useState(initial?.village || '');
+  const [address, setAddress] = useState(initial?.address || '');
   const [birthDate, setBirthDate] = useState(toDateInput(initial?.birth_date));
   const [anniversaryDate, setAnniversaryDate] = useState(toDateInput(initial?.anniversary_date));
   const [panNumber, setPanNumber] = useState(initial?.pan_number || '');
@@ -46,6 +47,7 @@ export function CustomerFormModal({
       name,
       mobile,
       village: village || null,
+      address: address || null,
       birth_date: birthDate || null,
       anniversary_date: anniversaryDate || null,
       pan_number: panNumber ? panNumber.toUpperCase() : null,
@@ -213,6 +215,19 @@ export function CustomerFormModal({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#0B2341] mb-1">
+              પૂરું સરનામું (Full Address — ટપાલ પ્રિન્ટ માટે)
+            </label>
+            <textarea
+              rows={2}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="ઘર નંબર, સોસાયટી, રોડ, વિસ્તાર, શહેર, પિનકોડ..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
           </div>
 
           <div>

@@ -4,6 +4,7 @@ import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import { pool } from '../db.js';
 import { authenticate, AuthRequest, isAdminOrSuper } from '../middleware/auth.js';
+import { ensureCustomerAddressColumn } from './customers.js';
 
 const router = Router();
 router.use(authenticate);
@@ -95,16 +96,17 @@ router.get('/pdf', async (req: AuthRequest, res) => {
       params.push(village);
     }
 
+    await ensureCustomerAddressColumn();
     const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const [rows] = await pool.query<any[]>(
-      `SELECT name, mobile, village FROM customers ${whereSql} ORDER BY village ASC, name ASC`,
+      `SELECT name, mobile, village, address FROM customers ${whereSql} ORDER BY village ASC, name ASC`,
       params
     );
 
     items = rows.map((r) => ({
       name: String(r.name || ''),
       mobile: String(r.mobile || ''),
-      address: String(r.village || ''),
+      address: [r.address, r.village].filter(Boolean).join(', '),
     }));
   }
 

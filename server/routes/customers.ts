@@ -16,6 +16,17 @@ import { enrichPortfolioRow } from '../utils/portfolioSchedule.js';
 const router = Router();
 router.use(authenticate);
 
+let customerAddressEnsured = false;
+export async function ensureCustomerAddressColumn() {
+  if (customerAddressEnsured) return;
+  try {
+    await pool.query(`ALTER TABLE customers ADD COLUMN address TEXT NULL AFTER village`);
+  } catch {
+    // Column already exists
+  }
+  customerAddressEnsured = true;
+}
+
 function formatCustomer(row: any) {
   return {
     ...row,
@@ -165,11 +176,13 @@ router.get('/:id', async (req: AuthRequest, res) => {
 });
 
 router.post('/', async (req: AuthRequest, res) => {
+  await ensureCustomerAddressColumn();
   const {
     name,
     mobile,
     alternate_mobile,
     village,
+    address,
     birth_date,
     anniversary_date,
     pan_number,
@@ -208,8 +221,8 @@ router.post('/', async (req: AuthRequest, res) => {
 
   await pool.query(
     `INSERT INTO customers
-      (id, owner_user_id, name, mobile, alternate_mobile, village, birth_date, anniversary_date, pan_number, aadhaar_number, business_tags, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (id, owner_user_id, name, mobile, alternate_mobile, village, address, birth_date, anniversary_date, pan_number, aadhaar_number, business_tags, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       req.user!.id,
@@ -217,6 +230,7 @@ router.post('/', async (req: AuthRequest, res) => {
       cleanMobile,
       alternate_mobile ? normalizeMobile(alternate_mobile) : null,
       village?.trim() || null,
+      address?.trim() || null,
       birth_date || null,
       anniversary_date || null,
       cleanPan,
@@ -231,6 +245,7 @@ router.post('/', async (req: AuthRequest, res) => {
 });
 
 router.patch('/:id', async (req: AuthRequest, res) => {
+  await ensureCustomerAddressColumn();
   const access = await getAuthorizedCustomer(String(req.params.id), req.user!);
   if (access.status !== 200) {
     res.status(access.status).json({ error: access.status === 404 ? 'Customer not found' : 'Forbidden' });
@@ -243,6 +258,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
     mobile,
     alternate_mobile,
     village,
+    address,
     birth_date,
     anniversary_date,
     pan_number,
@@ -283,7 +299,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
 
   await pool.query(
     `UPDATE customers
-     SET name = ?, mobile = ?, alternate_mobile = ?, village = ?, birth_date = ?, anniversary_date = ?,
+     SET name = ?, mobile = ?, alternate_mobile = ?, village = ?, address = ?, birth_date = ?, anniversary_date = ?,
          pan_number = ?, aadhaar_number = ?, business_tags = ?, notes = ?
      WHERE id = ?`,
     [
@@ -295,6 +311,7 @@ router.patch('/:id', async (req: AuthRequest, res) => {
           : null
         : current.alternate_mobile,
       village !== undefined ? (village ? String(village).trim() : null) : current.village,
+      address !== undefined ? (address ? String(address).trim() : null) : current.address,
       birth_date !== undefined ? birth_date || null : current.birth_date,
       anniversary_date !== undefined ? anniversary_date || null : current.anniversary_date,
       pan_number !== undefined

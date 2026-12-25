@@ -17,8 +17,7 @@ export const DEFAULT_PUBLIC_CONTACT: PublicContactInfo = {
   public_website_label: 'harvi.com',
   office_address:
     'મધુસુદન કોમ્પ્લેક્ષ, શોપ નં. ૨૦૯, બીજો માળ, જકાતનાકા પાસે, રડાર રોડ, ગોકુલનગર, જામનગર.',
-  office_map_url:
-    'https://www.google.com/maps/search/?api=1&query=Madhusudan+Complex+Jakatnaka+Radar+Road+Gokulnagar+Jamnagar+Gujarat',
+  office_map_url: 'https://maps.app.goo.gl/eg4upuw8JBJyb5eQ9?g_st=ac',
   show_web_app_category: true,
 };
 

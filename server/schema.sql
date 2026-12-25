@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS customers (
   mobile VARCHAR(15) NOT NULL UNIQUE,
   alternate_mobile VARCHAR(15) NULL,
   village VARCHAR(120) NULL,
+  address TEXT NULL,
   birth_date DATE NULL,
   anniversary_date DATE NULL,
   pan_number VARCHAR(20) NULL,

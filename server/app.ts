@@ -18,6 +18,7 @@ import relativesRoutes from './routes/relatives.js';
 import webProductsRoutes from './routes/webProducts.js';
 import tapalRoutes from './routes/tapal.js';
 import todosRoutes from './routes/todos.js';
+import calculatorsRoutes from './routes/calculators.js';
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use('/api/relatives', relativesRoutes);
 app.use('/api/web-products', webProductsRoutes);
 app.use('/api/tapal', tapalRoutes);
 app.use('/api/todos', todosRoutes);
+app.use('/api/calculators', calculatorsRoutes);
 app.use('/api', importExportRoutes);
 
 const distDir = path.resolve(process.cwd(), 'dist');

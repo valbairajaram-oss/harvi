@@ -64,6 +64,7 @@ export interface Customer {
   mobile: string;
   alternate_mobile?: string | null;
   village?: string | null;
+  address?: string | null;
   birth_date?: string | null;
   anniversary_date?: string | null;
   pan_number?: string | null;
